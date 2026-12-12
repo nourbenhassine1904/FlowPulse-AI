@@ -1,0 +1,680 @@
+{
+  "train": {
+    "temp_celsius": {
+      "available": 26581,
+      "fraction": 0.999623932909631
+    },
+    "rain_1h": {
+      "available": 26590,
+      "fraction": 0.9999623932909631
+    },
+    "snow_1h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "clouds_all": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "weather_main": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "lag_1h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "lag_2h": {
+      "available": 25307,
+      "fraction": 0.9517129855966304
+    },
+    "lag_3h": {
+      "available": 25579,
+      "fraction": 0.9619420104546651
+    },
+    "lag_6h": {
+      "available": 25313,
+      "fraction": 0.9519386258508518
+    },
+    "lag_12h": {
+      "available": 25186,
+      "fraction": 0.9471625738031665
+    },
+    "lag_24h": {
+      "available": 25184,
+      "fraction": 0.9470873603850927
+    },
+    "lag_48h": {
+      "available": 25002,
+      "fraction": 0.9402429393403783
+    },
+    "lag_168h": {
+      "available": 24421,
+      "fraction": 0.9183934413899439
+    },
+    "rolling_mean_3h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "rolling_count_3h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "rolling_std_3h": {
+      "available": 26390,
+      "fraction": 0.9924410514835846
+    },
+    "rolling_mean_6h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "rolling_count_6h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "rolling_mean_12h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "rolling_count_12h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "rolling_mean_24h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "rolling_count_24h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "rolling_std_24h": {
+      "available": 26584,
+      "fraction": 0.9997367530367418
+    },
+    "rolling_min_24h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "rolling_max_24h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "temp_celsius_missing": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "rain_1h_missing": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "snow_1h_missing": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "clouds_all_missing": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "lag_1h_missing": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "lag_2h_missing": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "lag_3h_missing": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "lag_6h_missing": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "lag_12h_missing": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "lag_24h_missing": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "lag_48h_missing": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "lag_168h_missing": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "rolling_coverage_24h": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "delta": {
+      "available": 25307,
+      "fraction": 0.9517129855966304
+    },
+    "absolute_change": {
+      "available": 25307,
+      "fraction": 0.9517129855966304
+    },
+    "relative_change": {
+      "available": 25305,
+      "fraction": 0.9516377721785566
+    },
+    "trend_3h": {
+      "available": 25579,
+      "fraction": 0.9619420104546651
+    },
+    "acceleration": {
+      "available": 24496,
+      "fraction": 0.9212139445677109
+    },
+    "hour": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "day_of_week": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "day_of_month": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "month": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "hour_sin": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "hour_cos": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "day_sin": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "day_cos": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "month_sin": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "month_cos": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "season": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "is_weekend": {
+      "available": 26591,
+      "fraction": 1.0
+    },
+    "is_rush_hour": {
+      "available": 26591,
+      "fraction": 1.0
+    }
+  },
+  "validation": {
+    "temp_celsius": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rain_1h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "snow_1h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "clouds_all": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "weather_main": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "lag_1h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "lag_2h": {
+      "available": 5684,
+      "fraction": 0.9975429975429976
+    },
+    "lag_3h": {
+      "available": 5681,
+      "fraction": 0.997016497016497
+    },
+    "lag_6h": {
+      "available": 5678,
+      "fraction": 0.9964899964899965
+    },
+    "lag_12h": {
+      "available": 5677,
+      "fraction": 0.9963144963144963
+    },
+    "lag_24h": {
+      "available": 5678,
+      "fraction": 0.9964899964899965
+    },
+    "lag_48h": {
+      "available": 5678,
+      "fraction": 0.9964899964899965
+    },
+    "lag_168h": {
+      "available": 5679,
+      "fraction": 0.9966654966654966
+    },
+    "rolling_mean_3h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rolling_count_3h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rolling_std_3h": {
+      "available": 5695,
+      "fraction": 0.9994734994734995
+    },
+    "rolling_mean_6h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rolling_count_6h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rolling_mean_12h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rolling_count_12h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rolling_mean_24h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rolling_count_24h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rolling_std_24h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rolling_min_24h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rolling_max_24h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "temp_celsius_missing": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rain_1h_missing": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "snow_1h_missing": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "clouds_all_missing": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "lag_1h_missing": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "lag_2h_missing": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "lag_3h_missing": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "lag_6h_missing": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "lag_12h_missing": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "lag_24h_missing": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "lag_48h_missing": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "lag_168h_missing": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "rolling_coverage_24h": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "delta": {
+      "available": 5684,
+      "fraction": 0.9975429975429976
+    },
+    "absolute_change": {
+      "available": 5684,
+      "fraction": 0.9975429975429976
+    },
+    "relative_change": {
+      "available": 5684,
+      "fraction": 0.9975429975429976
+    },
+    "trend_3h": {
+      "available": 5681,
+      "fraction": 0.997016497016497
+    },
+    "acceleration": {
+      "available": 5670,
+      "fraction": 0.995085995085995
+    },
+    "hour": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "day_of_week": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "day_of_month": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "month": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "hour_sin": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "hour_cos": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "day_sin": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "day_cos": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "month_sin": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "month_cos": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "season": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "is_weekend": {
+      "available": 5698,
+      "fraction": 1.0
+    },
+    "is_rush_hour": {
+      "available": 5698,
+      "fraction": 1.0
+    }
+  },
+  "test": {
+    "temp_celsius": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rain_1h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "snow_1h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "clouds_all": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "weather_main": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "lag_1h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "lag_2h": {
+      "available": 5687,
+      "fraction": 0.9982446901878181
+    },
+    "lag_3h": {
+      "available": 5685,
+      "fraction": 0.9978936282253817
+    },
+    "lag_6h": {
+      "available": 5681,
+      "fraction": 0.9971915043005091
+    },
+    "lag_12h": {
+      "available": 5680,
+      "fraction": 0.9970159733192908
+    },
+    "lag_24h": {
+      "available": 5682,
+      "fraction": 0.9973670352817272
+    },
+    "lag_48h": {
+      "available": 5680,
+      "fraction": 0.9970159733192908
+    },
+    "lag_168h": {
+      "available": 5679,
+      "fraction": 0.9968404423380727
+    },
+    "rolling_mean_3h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rolling_count_3h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rolling_std_3h": {
+      "available": 5695,
+      "fraction": 0.9996489380375636
+    },
+    "rolling_mean_6h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rolling_count_6h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rolling_mean_12h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rolling_count_12h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rolling_mean_24h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rolling_count_24h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rolling_std_24h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rolling_min_24h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rolling_max_24h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "temp_celsius_missing": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rain_1h_missing": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "snow_1h_missing": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "clouds_all_missing": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "lag_1h_missing": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "lag_2h_missing": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "lag_3h_missing": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "lag_6h_missing": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "lag_12h_missing": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "lag_24h_missing": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "lag_48h_missing": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "lag_168h_missing": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "rolling_coverage_24h": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "delta": {
+      "available": 5687,
+      "fraction": 0.9982446901878181
+    },
+    "absolute_change": {
+      "available": 5687,
+      "fraction": 0.9982446901878181
+    },
+    "relative_change": {
+      "available": 5687,
+      "fraction": 0.9982446901878181
+    },
+    "trend_3h": {
+      "available": 5685,
+      "fraction": 0.9978936282253817
+    },
+    "acceleration": {
+      "available": 5677,
+      "fraction": 0.9964893803756363
+    },
+    "hour": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "day_of_week": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "day_of_month": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "month": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "hour_sin": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "hour_cos": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "day_sin": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "day_cos": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "month_sin": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "month_cos": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "season": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "is_weekend": {
+      "available": 5697,
+      "fraction": 1.0
+    },
+    "is_rush_hour": {
+      "available": 5697,
+      "fraction": 1.0
+    }
+  }
+}

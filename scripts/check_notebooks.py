@@ -1,0 +1,16 @@
+"""Exécute les notebooks sans modifier les sources ou enregistrer de sorties."""
+import sys
+from pathlib import Path
+
+import nbformat
+from nbclient import NotebookClient
+
+
+for path in sorted(Path("notebooks").glob("0[23]_*.ipynb")):
+    book = nbformat.read(path, as_version=4)
+    nbformat.validate(book)
+    client = NotebookClient(book, timeout=240, kernel_name="python3")
+    client.km = client.create_kernel_manager()
+    client.km.kernel_spec.argv[0] = sys.executable
+    client.execute()
+    print(path, "OK", flush=True)

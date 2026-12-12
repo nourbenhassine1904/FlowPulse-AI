@@ -1,0 +1,225 @@
+{
+  "blank": {
+    "date_time": 0,
+    "holiday": 0,
+    "weather_description": 0,
+    "weather_main": 0
+  },
+  "categories": {
+    "holiday": {
+      "cardinality": 12,
+      "counts": {
+        "Christmas Day": 6,
+        "Columbus Day": 5,
+        "Independence Day": 5,
+        "Labor Day": 7,
+        "Martin Luther King Jr Day": 6,
+        "Memorial Day": 5,
+        "New Years Day": 6,
+        "None": 48143,
+        "State Fair": 5,
+        "Thanksgiving Day": 6,
+        "Veterans Day": 5,
+        "Washingtons Birthday": 5
+      }
+    },
+    "weather_description": {
+      "cardinality": 38,
+      "counts": {
+        "SQUALLS": 4,
+        "Sky is Clear": 1726,
+        "broken clouds": 4666,
+        "drizzle": 651,
+        "few clouds": 1956,
+        "fog": 912,
+        "freezing rain": 2,
+        "haze": 1360,
+        "heavy intensity drizzle": 64,
+        "heavy intensity rain": 467,
+        "heavy snow": 616,
+        "light intensity drizzle": 1100,
+        "light intensity shower rain": 13,
+        "light rain": 3372,
+        "light rain and snow": 6,
+        "light shower snow": 11,
+        "light snow": 1946,
+        "mist": 5950,
+        "moderate rain": 1664,
+        "overcast clouds": 5081,
+        "proximity shower rain": 136,
+        "proximity thunderstorm": 673,
+        "proximity thunderstorm with drizzle": 13,
+        "proximity thunderstorm with rain": 52,
+        "scattered clouds": 3461,
+        "shower drizzle": 6,
+        "shower snow": 1,
+        "sky is clear": 11665,
+        "sleet": 3,
+        "smoke": 20,
+        "snow": 293,
+        "thunderstorm": 125,
+        "thunderstorm with drizzle": 2,
+        "thunderstorm with heavy rain": 63,
+        "thunderstorm with light drizzle": 15,
+        "thunderstorm with light rain": 54,
+        "thunderstorm with rain": 37,
+        "very heavy rain": 18
+      }
+    },
+    "weather_main": {
+      "cardinality": 11,
+      "counts": {
+        "Clear": 13391,
+        "Clouds": 15164,
+        "Drizzle": 1821,
+        "Fog": 912,
+        "Haze": 1360,
+        "Mist": 5950,
+        "Rain": 5672,
+        "Smoke": 20,
+        "Snow": 2876,
+        "Squall": 4,
+        "Thunderstorm": 1034
+      }
+    }
+  },
+  "columns": 9,
+  "invalid_time": 0,
+  "nulls": {
+    "clouds_all": 0,
+    "date_time": 0,
+    "holiday": 0,
+    "rain_1h": 0,
+    "snow_1h": 0,
+    "temp": 0,
+    "traffic_volume": 0,
+    "weather_description": 0,
+    "weather_main": 0
+  },
+  "rows": 48204,
+  "schema": {
+    "fields": [
+      {
+        "metadata": {},
+        "name": "holiday",
+        "nullable": true,
+        "type": "string"
+      },
+      {
+        "metadata": {},
+        "name": "temp",
+        "nullable": true,
+        "type": "double"
+      },
+      {
+        "metadata": {},
+        "name": "rain_1h",
+        "nullable": true,
+        "type": "double"
+      },
+      {
+        "metadata": {},
+        "name": "snow_1h",
+        "nullable": true,
+        "type": "double"
+      },
+      {
+        "metadata": {},
+        "name": "clouds_all",
+        "nullable": true,
+        "type": "integer"
+      },
+      {
+        "metadata": {},
+        "name": "weather_main",
+        "nullable": true,
+        "type": "string"
+      },
+      {
+        "metadata": {},
+        "name": "weather_description",
+        "nullable": true,
+        "type": "string"
+      },
+      {
+        "metadata": {},
+        "name": "date_time",
+        "nullable": true,
+        "type": "string"
+      },
+      {
+        "metadata": {},
+        "name": "traffic_volume",
+        "nullable": true,
+        "type": "integer"
+      }
+    ],
+    "type": "struct"
+  },
+  "statistics": [
+    {
+      "clouds_all": "48204",
+      "rain_1h": "48204",
+      "snow_1h": "48204",
+      "summary": "count",
+      "temp": "48204",
+      "traffic_volume": "48204"
+    },
+    {
+      "clouds_all": "49.36223135009543",
+      "rain_1h": "0.33426396149697535",
+      "snow_1h": "2.2238818355323212E-4",
+      "summary": "mean",
+      "temp": "281.2058703012135",
+      "traffic_volume": "3259.8183553232097"
+    },
+    {
+      "clouds_all": "39.01575046141368",
+      "rain_1h": "44.78913303693933",
+      "snow_1h": "0.008167611205361601",
+      "summary": "stddev",
+      "temp": "13.338231912676308",
+      "traffic_volume": "1986.8606704463612"
+    },
+    {
+      "clouds_all": "0",
+      "rain_1h": "0.0",
+      "snow_1h": "0.0",
+      "summary": "min",
+      "temp": "0.0",
+      "traffic_volume": "0"
+    },
+    {
+      "clouds_all": "1",
+      "rain_1h": "0.0",
+      "snow_1h": "0.0",
+      "summary": "25%",
+      "temp": "272.16",
+      "traffic_volume": "1192"
+    },
+    {
+      "clouds_all": "64",
+      "rain_1h": "0.0",
+      "snow_1h": "0.0",
+      "summary": "50%",
+      "temp": "282.45",
+      "traffic_volume": "3379"
+    },
+    {
+      "clouds_all": "90",
+      "rain_1h": "0.0",
+      "snow_1h": "0.0",
+      "summary": "75%",
+      "temp": "291.8",
+      "traffic_volume": "4933"
+    },
+    {
+      "clouds_all": "100",
+      "rain_1h": "9831.3",
+      "snow_1h": "0.51",
+      "summary": "max",
+      "temp": "310.07",
+      "traffic_volume": "7280"
+    }
+  ]
+}

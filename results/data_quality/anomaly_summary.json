@@ -1,0 +1,151 @@
+{
+  "civil_time_check": [
+    {
+      "hour": "2012-11-04 01:00:00",
+      "records": 2,
+      "type": "ambiguous"
+    },
+    {
+      "hour": "2013-03-10 02:00:00",
+      "records": 0,
+      "type": "nonexistent"
+    },
+    {
+      "hour": "2013-11-03 01:00:00",
+      "records": 0,
+      "type": "ambiguous"
+    },
+    {
+      "hour": "2014-03-09 02:00:00",
+      "records": 0,
+      "type": "nonexistent"
+    },
+    {
+      "hour": "2014-11-02 01:00:00",
+      "records": 0,
+      "type": "ambiguous"
+    },
+    {
+      "hour": "2015-03-08 02:00:00",
+      "records": 0,
+      "type": "nonexistent"
+    },
+    {
+      "hour": "2015-11-01 01:00:00",
+      "records": 1,
+      "type": "ambiguous"
+    },
+    {
+      "hour": "2016-03-13 02:00:00",
+      "records": 0,
+      "type": "nonexistent"
+    },
+    {
+      "hour": "2016-11-06 01:00:00",
+      "records": 2,
+      "type": "ambiguous"
+    },
+    {
+      "hour": "2017-03-12 02:00:00",
+      "records": 0,
+      "type": "nonexistent"
+    },
+    {
+      "hour": "2017-11-05 01:00:00",
+      "records": 5,
+      "type": "ambiguous"
+    },
+    {
+      "hour": "2018-03-11 02:00:00",
+      "records": 0,
+      "type": "nonexistent"
+    }
+  ],
+  "clouds_all": {
+    "count": 0,
+    "observations": [],
+    "valid_range": [
+      0,
+      100
+    ]
+  },
+  "conflicts": [],
+  "rain_1h": {
+    "count": 1,
+    "observations": [
+      [
+        "2016-07-11 17:00:00",
+        9831.3
+      ]
+    ],
+    "valid_range": [
+      0,
+      300
+    ]
+  },
+  "snow_1h": {
+    "count": 0,
+    "observations": [],
+    "valid_range": [
+      0,
+      100
+    ]
+  },
+  "temp": {
+    "count": 10,
+    "observations": [
+      [
+        "2014-01-31 03:00:00",
+        0.0
+      ],
+      [
+        "2014-01-31 04:00:00",
+        0.0
+      ],
+      [
+        "2014-01-31 05:00:00",
+        0.0
+      ],
+      [
+        "2014-01-31 06:00:00",
+        0.0
+      ],
+      [
+        "2014-02-02 03:00:00",
+        0.0
+      ],
+      [
+        "2014-02-02 04:00:00",
+        0.0
+      ],
+      [
+        "2014-02-02 05:00:00",
+        0.0
+      ],
+      [
+        "2014-02-02 06:00:00",
+        0.0
+      ],
+      [
+        "2014-02-02 07:00:00",
+        0.0
+      ],
+      [
+        "2014-02-02 08:00:00",
+        0.0
+      ]
+    ],
+    "valid_range": [
+      200,
+      330
+    ]
+  },
+  "traffic_volume": {
+    "count": 0,
+    "observations": [],
+    "valid_range": [
+      0,
+      10000
+    ]
+  }
+}

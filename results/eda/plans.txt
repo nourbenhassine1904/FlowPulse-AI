@@ -1,0 +1,679 @@
+rain_adjusted WITH strata AS (
+    SELECT weekday(date_time) dow, hour(date_time) h,
+    avg(if(rain_1h>0,traffic_volume,null)) wet,
+    avg(if(rain_1h=0,traffic_volume,null)) dry,
+    count_if(rain_1h>0) n_wet, count_if(rain_1h=0) n_dry
+    FROM traffic_train GROUP BY 1,2)
+    SELECT count(*) strata, sum(n_wet) n_wet, sum(n_dry) n_dry,
+    sum((wet-dry)*n_wet)/sum(n_wet) difference
+    FROM strata WHERE n_wet>0 AND n_dry>0
+== Physical Plan ==
+AdaptiveSparkPlan (19)
++- HashAggregate (18)
+   +- Exchange (17)
+      +- HashAggregate (16)
+         +- Filter (15)
+            +- HashAggregate (14)
+               +- Exchange (13)
+                  +- HashAggregate (12)
+                     +- Project (11)
+                        +- InMemoryTableScan (1)
+                              +- InMemoryRelation (2)
+                                    +- AdaptiveSparkPlan (10)
+                                       +- == Final Plan ==
+                                          * Filter (8)
+                                          +- TableCacheQueryStage (7), Statistics(sizeInBytes=8.9 MiB, rowCount=4.06E+4)
+                                             +- InMemoryTableScan (3)
+                                                   +- InMemoryRelation (4)
+                                                         +- * ColumnarToRow (6)
+                                                            +- Scan parquet  (5)
+                                       +- == Initial Plan ==
+                                          Filter (9)
+                                          +- InMemoryTableScan (3)
+                                                +- InMemoryRelation (4)
+                                                      +- * ColumnarToRow (6)
+                                                         +- Scan parquet  (5)
+
+
+(1) InMemoryTableScan
+Output [3]: [date_time#0, rain_1h#6, traffic_volume#16]
+Arguments: [date_time#0, rain_1h#6, traffic_volume#16]
+
+(2) InMemoryRelation
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@6f82ddec,StorageLevel(disk, memory, deserialized, 1 replicas),AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(1) Filter (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+   +- TableCacheQueryStage 0
+      +- InMemoryTableScan [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+            +- InMemoryRelation [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], StorageLevel(disk, memory, deserialized, 1 replicas)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
++- == Initial Plan ==
+   Filter (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+   +- InMemoryTableScan [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+         +- InMemoryRelation [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], StorageLevel(disk, memory, deserialized, 1 replicas)
+               +- *(1) ColumnarToRow
+                  +- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
+,None)
+
+(3) InMemoryTableScan
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+
+(4) InMemoryRelation
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@6f82ddec,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) ColumnarToRow
++- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
+,None)
+
+(5) Scan parquet
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Batched: true
+Location: InMemoryFileIndex [<projet>/data/silver]
+ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,weather_main:array<string>,weather_description:array<string>,rain_1h:double,snow_1h:double,clouds_all:double,flag_temp:bigint,flag_rain_1h:bigint,flag_snow_1h:bigint,flag_clouds_all:bigint,flag_traffic_volume:bigint,records:bigint,temp_c:double,traffic_volume:int>
+
+(6) ColumnarToRow [codegen id : 1]
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+
+(7) TableCacheQueryStage
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Arguments: 0
+
+(8) Filter [codegen id : 1]
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Condition : (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+
+(9) Filter
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Condition : (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+
+(10) AdaptiveSparkPlan
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Arguments: isFinalPlan=true
+
+(11) Project
+Output [4]: [rain_1h#6, traffic_volume#16, weekday(cast(date_time#0 as date)) AS _groupingexpression#16336, hour(date_time#0, Some(UTC)) AS _groupingexpression#16337]
+Input [3]: [date_time#0, rain_1h#6, traffic_volume#16]
+
+(12) HashAggregate
+Input [4]: [rain_1h#6, traffic_volume#16, _groupingexpression#16336, _groupingexpression#16337]
+Keys [2]: [_groupingexpression#16336, _groupingexpression#16337]
+Functions [4]: [partial_avg(if ((rain_1h#6 > 0.0)) traffic_volume#16 else null), partial_avg(if ((rain_1h#6 = 0.0)) traffic_volume#16 else null), partial_count(if ((rain_1h#6 <= 0.0)) null else (rain_1h#6 > 0.0)), partial_count(if (NOT (rain_1h#6 = 0.0)) null else (rain_1h#6 = 0.0))]
+Aggregate Attributes [6]: [sum#16431, count#16432L, sum#16433, count#16434L, count#16435L, count#16436L]
+Results [8]: [_groupingexpression#16336, _groupingexpression#16337, sum#16437, count#16438L, sum#16439, count#16440L, count#16441L, count#16442L]
+
+(13) Exchange
+Input [8]: [_groupingexpression#16336, _groupingexpression#16337, sum#16437, count#16438L, sum#16439, count#16440L, count#16441L, count#16442L]
+Arguments: hashpartitioning(_groupingexpression#16336, _groupingexpression#16337, 8), ENSURE_REQUIREMENTS, [plan_id=2616]
+
+(14) HashAggregate
+Input [8]: [_groupingexpression#16336, _groupingexpression#16337, sum#16437, count#16438L, sum#16439, count#16440L, count#16441L, count#16442L]
+Keys [2]: [_groupingexpression#16336, _groupingexpression#16337]
+Functions [4]: [avg(if ((rain_1h#6 > 0.0)) traffic_volume#16 else null), avg(if ((rain_1h#6 = 0.0)) traffic_volume#16 else null), count(if ((rain_1h#6 <= 0.0)) null else (rain_1h#6 > 0.0)), count(if (NOT (rain_1h#6 = 0.0)) null else (rain_1h#6 = 0.0))]
+Aggregate Attributes [4]: [avg(if ((rain_1h#6 > 0.0)) traffic_volume#16 else null)#16156, avg(if ((rain_1h#6 = 0.0)) traffic_volume#16 else null)#16157, count(if ((rain_1h#6 <= 0.0)) null else (rain_1h#6 > 0.0))#16154L, count(if (NOT (rain_1h#6 = 0.0)) null else (rain_1h#6 = 0.0))#16155L]
+Results [4]: [avg(if ((rain_1h#6 > 0.0)) traffic_volume#16 else null)#16156 AS wet#16149, avg(if ((rain_1h#6 = 0.0)) traffic_volume#16 else null)#16157 AS dry#16150, count(if ((rain_1h#6 <= 0.0)) null else (rain_1h#6 > 0.0))#16154L AS n_wet#16151L, count(if (NOT (rain_1h#6 = 0.0)) null else (rain_1h#6 = 0.0))#16155L AS n_dry#16152L]
+
+(15) Filter
+Input [4]: [wet#16149, dry#16150, n_wet#16151L, n_dry#16152L]
+Condition : ((n_wet#16151L > 0) AND (n_dry#16152L > 0))
+
+(16) HashAggregate
+Input [4]: [wet#16149, dry#16150, n_wet#16151L, n_dry#16152L]
+Keys: []
+Functions [4]: [partial_count(1), partial_sum(n_wet#16151L), partial_sum(n_dry#16152L), partial_sum(((wet#16149 - dry#16150) * cast(n_wet#16151L as double)))]
+Aggregate Attributes [4]: [count#16423L, sum#16424L, sum#16425L, sum#16426]
+Results [4]: [count#16427L, sum#16428L, sum#16429L, sum#16430]
+
+(17) Exchange
+Input [4]: [count#16427L, sum#16428L, sum#16429L, sum#16430]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=2621]
+
+(18) HashAggregate
+Input [4]: [count#16427L, sum#16428L, sum#16429L, sum#16430]
+Keys: []
+Functions [4]: [count(1), sum(n_wet#16151L), sum(n_dry#16152L), sum(((wet#16149 - dry#16150) * cast(n_wet#16151L as double)))]
+Aggregate Attributes [4]: [count(1)#16153L, sum(n_wet#16151L)#16158L, sum(n_dry#16152L)#16159L, sum(((wet#16149 - dry#16150) * cast(n_wet#16151L as double)))#16161]
+Results [4]: [count(1)#16153L AS strata#16143L, sum(n_wet#16151L)#16158L AS n_wet#16144L, sum(n_dry#16152L)#16159L AS n_dry#16145L, (sum(((wet#16149 - dry#16150) * cast(n_wet#16151L as double)))#16161 / cast(sum(n_wet#16151L)#16158L as double)) AS difference#16146]
+
+(19) AdaptiveSparkPlan
+Output [4]: [strata#16143L, n_wet#16144L, n_dry#16145L, difference#16146]
+Arguments: isFinalPlan=false
+
+
+clock SELECT case when weekday(date_time)<5 then 'Semaine' else 'Week-end' end kind,
+    hour(date_time) h, count(*) n, avg(traffic_volume) mean, median(traffic_volume) median,
+stddev_samp(traffic_volume) sd, percentile(traffic_volume,array(0.1,0.25,0.75,0.9)) quantiles FROM traffic_train GROUP BY 1,2 ORDER BY kind,h
+== Physical Plan ==
+AdaptiveSparkPlan (17)
++- Sort (16)
+   +- Exchange (15)
+      +- ObjectHashAggregate (14)
+         +- Exchange (13)
+            +- ObjectHashAggregate (12)
+               +- Project (11)
+                  +- InMemoryTableScan (1)
+                        +- InMemoryRelation (2)
+                              +- AdaptiveSparkPlan (10)
+                                 +- == Final Plan ==
+                                    * Filter (8)
+                                    +- TableCacheQueryStage (7), Statistics(sizeInBytes=8.9 MiB, rowCount=4.06E+4)
+                                       +- InMemoryTableScan (3)
+                                             +- InMemoryRelation (4)
+                                                   +- * ColumnarToRow (6)
+                                                      +- Scan parquet  (5)
+                                 +- == Initial Plan ==
+                                    Filter (9)
+                                    +- InMemoryTableScan (3)
+                                          +- InMemoryRelation (4)
+                                                +- * ColumnarToRow (6)
+                                                   +- Scan parquet  (5)
+
+
+(1) InMemoryTableScan
+Output [2]: [date_time#0, traffic_volume#16]
+Arguments: [date_time#0, traffic_volume#16]
+
+(2) InMemoryRelation
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@6f82ddec,StorageLevel(disk, memory, deserialized, 1 replicas),AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(1) Filter (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+   +- TableCacheQueryStage 0
+      +- InMemoryTableScan [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+            +- InMemoryRelation [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], StorageLevel(disk, memory, deserialized, 1 replicas)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
++- == Initial Plan ==
+   Filter (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+   +- InMemoryTableScan [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+         +- InMemoryRelation [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], StorageLevel(disk, memory, deserialized, 1 replicas)
+               +- *(1) ColumnarToRow
+                  +- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
+,None)
+
+(3) InMemoryTableScan
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+
+(4) InMemoryRelation
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@6f82ddec,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) ColumnarToRow
++- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
+,None)
+
+(5) Scan parquet
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Batched: true
+Location: InMemoryFileIndex [<projet>/data/silver]
+ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,weather_main:array<string>,weather_description:array<string>,rain_1h:double,snow_1h:double,clouds_all:double,flag_temp:bigint,flag_rain_1h:bigint,flag_snow_1h:bigint,flag_clouds_all:bigint,flag_traffic_volume:bigint,records:bigint,temp_c:double,traffic_volume:int>
+
+(6) ColumnarToRow [codegen id : 1]
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+
+(7) TableCacheQueryStage
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Arguments: 0
+
+(8) Filter [codegen id : 1]
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Condition : (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+
+(9) Filter
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Condition : (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+
+(10) AdaptiveSparkPlan
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Arguments: isFinalPlan=true
+
+(11) Project
+Output [3]: [traffic_volume#16, CASE WHEN (weekday(cast(date_time#0 as date)) < 5) THEN Semaine ELSE Week-end END AS _groupingexpression#17169, hour(date_time#0, Some(UTC)) AS _groupingexpression#17170]
+Input [2]: [date_time#0, traffic_volume#16]
+
+(12) ObjectHashAggregate
+Input [3]: [traffic_volume#16, _groupingexpression#17169, _groupingexpression#17170]
+Keys [2]: [_groupingexpression#17169, _groupingexpression#17170]
+Functions [5]: [partial_count(1), partial_avg(traffic_volume#16), partial_percentile(traffic_volume#16, 0.5, 1, 0, 0, false), partial_stddev_samp(cast(traffic_volume#16 as double)), partial_percentile(traffic_volume#16, [0.1,0.25,0.75,0.9], 1, 0, 0, false)]
+Aggregate Attributes [8]: [count#17256L, sum#17257, count#17258L, buf#17259, n#16976, avg#16977, m2#16978, buf#17260]
+Results [10]: [_groupingexpression#17169, _groupingexpression#17170, count#17261L, sum#17262, count#17263L, buf#17264, n#16981, avg#16982, m2#16983, buf#17265]
+
+(13) Exchange
+Input [10]: [_groupingexpression#17169, _groupingexpression#17170, count#17261L, sum#17262, count#17263L, buf#17264, n#16981, avg#16982, m2#16983, buf#17265]
+Arguments: hashpartitioning(_groupingexpression#17169, _groupingexpression#17170, 8), ENSURE_REQUIREMENTS, [plan_id=2839]
+
+(14) ObjectHashAggregate
+Input [10]: [_groupingexpression#17169, _groupingexpression#17170, count#17261L, sum#17262, count#17263L, buf#17264, n#16981, avg#16982, m2#16983, buf#17265]
+Keys [2]: [_groupingexpression#17169, _groupingexpression#17170]
+Functions [5]: [count(1), avg(traffic_volume#16), percentile(traffic_volume#16, 0.5, 1, 0, 0, false), stddev_samp(cast(traffic_volume#16 as double)), percentile(traffic_volume#16, [0.1,0.25,0.75,0.9], 1, 0, 0, false)]
+Aggregate Attributes [5]: [count(1)#16955L, avg(traffic_volume#16)#16956, percentile(traffic_volume#16, 0.5, 1, 0, 0, false)#16957, stddev_samp(cast(traffic_volume#16 as double))#16966, percentile(traffic_volume#16, [0.1,0.25,0.75,0.9], 1, 0, 0, false)#16975]
+Results [7]: [_groupingexpression#17169 AS kind#16948, _groupingexpression#17170 AS h#16949, count(1)#16955L AS n#16950L, avg(traffic_volume#16)#16956 AS mean#16951, percentile(traffic_volume#16, 0.5, 1, 0, 0, false)#16957 AS median#16952, stddev_samp(cast(traffic_volume#16 as double))#16966 AS sd#16953, percentile(traffic_volume#16, [0.1,0.25,0.75,0.9], 1, 0, 0, false)#16975 AS quantiles#16954]
+
+(15) Exchange
+Input [7]: [kind#16948, h#16949, n#16950L, mean#16951, median#16952, sd#16953, quantiles#16954]
+Arguments: rangepartitioning(kind#16948 ASC NULLS FIRST, h#16949 ASC NULLS FIRST, 8), ENSURE_REQUIREMENTS, [plan_id=2842]
+
+(16) Sort
+Input [7]: [kind#16948, h#16949, n#16950L, mean#16951, median#16952, sd#16953, quantiles#16954]
+Arguments: [kind#16948 ASC NULLS FIRST, h#16949 ASC NULLS FIRST], true, 0
+
+(17) AdaptiveSparkPlan
+Output [7]: [kind#16948, h#16949, n#16950L, mean#16951, median#16952, sd#16953, quantiles#16954]
+Arguments: isFinalPlan=false
+
+
+peaks WITH hourly AS (
+    SELECT hour(date_time) h, avg(traffic_volume) mean, count(*) n,
+    CASE WHEN hour(date_time)<12 THEN 'Matin' ELSE 'Soir' END period
+    FROM traffic_train WHERE weekday(date_time)<5 AND
+    (hour(date_time) BETWEEN 5 AND 11 OR hour(date_time) BETWEEN 14 AND 20)
+    GROUP BY 1,4)
+    SELECT *, row_number() OVER (PARTITION BY period ORDER BY mean DESC,h) AS rank
+    FROM hourly ORDER BY period,rank
+== Physical Plan ==
+AdaptiveSparkPlan (21)
++- Sort (20)
+   +- Exchange (19)
+      +- Window (18)
+         +- Sort (17)
+            +- Exchange (16)
+               +- HashAggregate (15)
+                  +- Exchange (14)
+                     +- HashAggregate (13)
+                        +- Project (12)
+                           +- Filter (11)
+                              +- InMemoryTableScan (1)
+                                    +- InMemoryRelation (2)
+                                          +- AdaptiveSparkPlan (10)
+                                             +- == Final Plan ==
+                                                * Filter (8)
+                                                +- TableCacheQueryStage (7), Statistics(sizeInBytes=8.9 MiB, rowCount=4.06E+4)
+                                                   +- InMemoryTableScan (3)
+                                                         +- InMemoryRelation (4)
+                                                               +- * ColumnarToRow (6)
+                                                                  +- Scan parquet  (5)
+                                             +- == Initial Plan ==
+                                                Filter (9)
+                                                +- InMemoryTableScan (3)
+                                                      +- InMemoryRelation (4)
+                                                            +- * ColumnarToRow (6)
+                                                               +- Scan parquet  (5)
+
+
+(1) InMemoryTableScan
+Output [2]: [date_time#0, traffic_volume#16]
+Arguments: [date_time#0, traffic_volume#16], [isnotnull(date_time#0), (weekday(cast(date_time#0 as date)) < 5), (((hour(date_time#0, Some(UTC)) >= 5) AND (hour(date_time#0, Some(UTC)) <= 11)) OR ((hour(date_time#0, Some(UTC)) >= 14) AND (hour(date_time#0, Some(UTC)) <= 20)))]
+
+(2) InMemoryRelation
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@6f82ddec,StorageLevel(disk, memory, deserialized, 1 replicas),AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(1) Filter (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+   +- TableCacheQueryStage 0
+      +- InMemoryTableScan [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+            +- InMemoryRelation [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], StorageLevel(disk, memory, deserialized, 1 replicas)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
++- == Initial Plan ==
+   Filter (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+   +- InMemoryTableScan [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+         +- InMemoryRelation [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], StorageLevel(disk, memory, deserialized, 1 replicas)
+               +- *(1) ColumnarToRow
+                  +- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
+,None)
+
+(3) InMemoryTableScan
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+
+(4) InMemoryRelation
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@6f82ddec,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) ColumnarToRow
++- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
+,None)
+
+(5) Scan parquet
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Batched: true
+Location: InMemoryFileIndex [<projet>/data/silver]
+ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,weather_main:array<string>,weather_description:array<string>,rain_1h:double,snow_1h:double,clouds_all:double,flag_temp:bigint,flag_rain_1h:bigint,flag_snow_1h:bigint,flag_clouds_all:bigint,flag_traffic_volume:bigint,records:bigint,temp_c:double,traffic_volume:int>
+
+(6) ColumnarToRow [codegen id : 1]
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+
+(7) TableCacheQueryStage
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Arguments: 0
+
+(8) Filter [codegen id : 1]
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Condition : (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+
+(9) Filter
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Condition : (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+
+(10) AdaptiveSparkPlan
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Arguments: isFinalPlan=true
+
+(11) Filter
+Input [2]: [date_time#0, traffic_volume#16]
+Condition : ((isnotnull(date_time#0) AND (weekday(cast(date_time#0 as date)) < 5)) AND (((hour(date_time#0, Some(UTC)) >= 5) AND (hour(date_time#0, Some(UTC)) <= 11)) OR ((hour(date_time#0, Some(UTC)) >= 14) AND (hour(date_time#0, Some(UTC)) <= 20))))
+
+(12) Project
+Output [3]: [traffic_volume#16, hour(date_time#0, Some(UTC)) AS _groupingexpression#18055, CASE WHEN (hour(date_time#0, Some(UTC)) < 12) THEN Matin ELSE Soir END AS _groupingexpression#18056]
+Input [2]: [date_time#0, traffic_volume#16]
+
+(13) HashAggregate
+Input [3]: [traffic_volume#16, _groupingexpression#18055, _groupingexpression#18056]
+Keys [2]: [_groupingexpression#18055, _groupingexpression#18056]
+Functions [2]: [partial_avg(traffic_volume#16), partial_count(1)]
+Aggregate Attributes [3]: [sum#18142, count#18143L, count#18144L]
+Results [5]: [_groupingexpression#18055, _groupingexpression#18056, sum#18145, count#18146L, count#18147L]
+
+(14) Exchange
+Input [5]: [_groupingexpression#18055, _groupingexpression#18056, sum#18145, count#18146L, count#18147L]
+Arguments: hashpartitioning(_groupingexpression#18055, _groupingexpression#18056, 8), ENSURE_REQUIREMENTS, [plan_id=3026]
+
+(15) HashAggregate
+Input [5]: [_groupingexpression#18055, _groupingexpression#18056, sum#18145, count#18146L, count#18147L]
+Keys [2]: [_groupingexpression#18055, _groupingexpression#18056]
+Functions [2]: [avg(traffic_volume#16), count(1)]
+Aggregate Attributes [2]: [avg(traffic_volume#16)#17879, count(1)#17877L]
+Results [4]: [_groupingexpression#18055 AS h#17873, avg(traffic_volume#16)#17879 AS mean#17874, count(1)#17877L AS n#17875L, _groupingexpression#18056 AS period#17876]
+
+(16) Exchange
+Input [4]: [h#17873, mean#17874, n#17875L, period#17876]
+Arguments: hashpartitioning(period#17876, 8), ENSURE_REQUIREMENTS, [plan_id=3029]
+
+(17) Sort
+Input [4]: [h#17873, mean#17874, n#17875L, period#17876]
+Arguments: [period#17876 ASC NULLS FIRST, mean#17874 DESC NULLS LAST, h#17873 ASC NULLS FIRST], false, 0
+
+(18) Window
+Input [4]: [h#17873, mean#17874, n#17875L, period#17876]
+Arguments: [row_number() windowspecdefinition(period#17876, mean#17874 DESC NULLS LAST, h#17873 ASC NULLS FIRST, specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())) AS rank#17872], [period#17876], [mean#17874 DESC NULLS LAST, h#17873 ASC NULLS FIRST]
+
+(19) Exchange
+Input [5]: [h#17873, mean#17874, n#17875L, period#17876, rank#17872]
+Arguments: rangepartitioning(period#17876 ASC NULLS FIRST, rank#17872 ASC NULLS FIRST, 8), ENSURE_REQUIREMENTS, [plan_id=3033]
+
+(20) Sort
+Input [5]: [h#17873, mean#17874, n#17875L, period#17876, rank#17872]
+Arguments: [period#17876 ASC NULLS FIRST, rank#17872 ASC NULLS FIRST], true, 0
+
+(21) AdaptiveSparkPlan
+Output [5]: [h#17873, mean#17874, n#17875L, period#17876, rank#17872]
+Arguments: isFinalPlan=false
+
+
+holiday_dates SELECT date(date_time) day, count(*) marked,
+    collect_set(hour(date_time)) hours, array_sort(collect_set(holiday)) flags
+    FROM traffic_silver WHERE exists(holiday, x -> x <> 'None') GROUP BY 1 ORDER BY 1
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- Sort (11)
+   +- Exchange (10)
+      +- ObjectHashAggregate (9)
+         +- Exchange (8)
+            +- ObjectHashAggregate (7)
+               +- Project (6)
+                  +- Filter (5)
+                     +- InMemoryTableScan (1)
+                           +- InMemoryRelation (2)
+                                 +- * ColumnarToRow (4)
+                                    +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [2]: [date_time#0, holiday#3]
+Arguments: [date_time#0, holiday#3], [exists(holiday#3, lambdafunction(NOT (lambda x#18609 = None), lambda x#18609, false))]
+
+(2) InMemoryRelation
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@6f82ddec,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) ColumnarToRow
++- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
+,None)
+
+(3) Scan parquet
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Batched: true
+Location: InMemoryFileIndex [<projet>/data/silver]
+ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,weather_main:array<string>,weather_description:array<string>,rain_1h:double,snow_1h:double,clouds_all:double,flag_temp:bigint,flag_rain_1h:bigint,flag_snow_1h:bigint,flag_clouds_all:bigint,flag_traffic_volume:bigint,records:bigint,temp_c:double,traffic_volume:int>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+
+(5) Filter
+Input [2]: [date_time#0, holiday#3]
+Condition : exists(holiday#3, lambdafunction(NOT (lambda x#18609 = None), lambda x#18609, false))
+
+(6) Project
+Output [3]: [date_time#0, holiday#3, cast(date_time#0 as date) AS _groupingexpression#18788]
+Input [2]: [date_time#0, holiday#3]
+
+(7) ObjectHashAggregate
+Input [3]: [date_time#0, holiday#3, _groupingexpression#18788]
+Keys [1]: [_groupingexpression#18788]
+Functions [3]: [partial_count(1), partial_collect_set(hour(date_time#0, Some(UTC)), 0, 0), partial_collect_set(holiday#3, 0, 0)]
+Aggregate Attributes [3]: [count#18874L, buf#18875, buf#18876]
+Results [4]: [_groupingexpression#18788, count#18877L, buf#18878, buf#18879]
+
+(8) Exchange
+Input [4]: [_groupingexpression#18788, count#18877L, buf#18878, buf#18879]
+Arguments: hashpartitioning(_groupingexpression#18788, 8), ENSURE_REQUIREMENTS, [plan_id=3326]
+
+(9) ObjectHashAggregate
+Input [4]: [_groupingexpression#18788, count#18877L, buf#18878, buf#18879]
+Keys [1]: [_groupingexpression#18788]
+Functions [3]: [count(1), collect_set(hour(date_time#0, Some(UTC)), 0, 0), collect_set(holiday#3, 0, 0)]
+Aggregate Attributes [3]: [count(1)#18608L, collect_set(hour(date_time#0, Some(UTC)), 0, 0)#18611, collect_set(holiday#3, 0, 0)#18610]
+Results [4]: [_groupingexpression#18788 AS day#18604, count(1)#18608L AS marked#18605L, collect_set(hour(date_time#0, Some(UTC)), 0, 0)#18611 AS hours#18606, array_sort(collect_set(holiday#3, 0, 0)#18610, lambdafunction(if ((lambda left#18612 < lambda right#18613)) -1 else if ((lambda left#18612 > lambda right#18613)) 1 else 0, lambda left#18612, lambda right#18613, false), false) AS flags#18607]
+
+(10) Exchange
+Input [4]: [day#18604, marked#18605L, hours#18606, flags#18607]
+Arguments: rangepartitioning(day#18604 ASC NULLS FIRST, 8), ENSURE_REQUIREMENTS, [plan_id=3329]
+
+(11) Sort
+Input [4]: [day#18604, marked#18605L, hours#18606, flags#18607]
+Arguments: [day#18604 ASC NULLS FIRST], true, 0
+
+(12) AdaptiveSparkPlan
+Output [4]: [day#18604, marked#18605L, hours#18606, flags#18607]
+Arguments: isFinalPlan=false
+
+
+holiday_profile WITH dates AS (SELECT DISTINCT date(date_time) day
+    FROM traffic_train WHERE exists(holiday, x -> x <> 'None'))
+    SELECT d.day is not null marked, hour(t.date_time) h, count(*) n, avg(traffic_volume) mean, median(traffic_volume) median,
+stddev_samp(traffic_volume) sd, percentile(traffic_volume,array(0.1,0.25,0.75,0.9)) quantiles
+    FROM traffic_train t LEFT JOIN dates d ON date(t.date_time)=d.day
+    GROUP BY 1,2 ORDER BY 1,2
+== Physical Plan ==
+AdaptiveSparkPlan (26)
++- Sort (25)
+   +- Exchange (24)
+      +- ObjectHashAggregate (23)
+         +- Exchange (22)
+            +- ObjectHashAggregate (21)
+               +- Project (20)
+                  +- BroadcastHashJoin LeftOuter BuildRight (19)
+                     :- InMemoryTableScan (1)
+                     :     +- InMemoryRelation (2)
+                     :           +- AdaptiveSparkPlan (10)
+                                    +- == Final Plan ==
+                                       * Filter (8)
+                                       +- TableCacheQueryStage (7), Statistics(sizeInBytes=8.9 MiB, rowCount=4.06E+4)
+                                          +- InMemoryTableScan (3)
+                                                +- InMemoryRelation (4)
+                                                      +- * ColumnarToRow (6)
+                                                         +- Scan parquet  (5)
+                                    +- == Initial Plan ==
+                                       Filter (9)
+                                       +- InMemoryTableScan (3)
+                                             +- InMemoryRelation (4)
+                                                   +- * ColumnarToRow (6)
+                                                      +- Scan parquet  (5)
+                     +- BroadcastExchange (18)
+                        +- HashAggregate (17)
+                           +- Exchange (16)
+                              +- HashAggregate (15)
+                                 +- Project (14)
+                                    +- Filter (13)
+                                       +- InMemoryTableScan (11)
+                                             +- InMemoryRelation (12)
+                                                   +- AdaptiveSparkPlan (10)
+                                                      +- == Final Plan ==
+                                                         * Filter (8)
+                                                         +- TableCacheQueryStage (7), Statistics(sizeInBytes=8.9 MiB, rowCount=4.06E+4)
+                                                            +- InMemoryTableScan (3)
+                                                                  +- InMemoryRelation (4)
+                                                                        +- * ColumnarToRow (6)
+                                                                           +- Scan parquet  (5)
+                                                      +- == Initial Plan ==
+                                                         Filter (9)
+                                                         +- InMemoryTableScan (3)
+                                                               +- InMemoryRelation (4)
+                                                                     +- * ColumnarToRow (6)
+                                                                        +- Scan parquet  (5)
+
+
+(1) InMemoryTableScan
+Output [2]: [date_time#19383, traffic_volume#19399]
+Arguments: [date_time#19383, traffic_volume#19399]
+
+(2) InMemoryRelation
+Arguments: [date_time#19383, unique_records#19384L, weather_count#19385L, holiday#19386, weather_main#19387, weather_description#19388, rain_1h#19389, snow_1h#19390, clouds_all#19391, flag_temp#19392L, flag_rain_1h#19393L, flag_snow_1h#19394L, flag_clouds_all#19395L, flag_traffic_volume#19396L, records#19397L, temp_c#19398, traffic_volume#19399], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@6f82ddec,StorageLevel(disk, memory, deserialized, 1 replicas),AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(1) Filter (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+   +- TableCacheQueryStage 0
+      +- InMemoryTableScan [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+            +- InMemoryRelation [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], StorageLevel(disk, memory, deserialized, 1 replicas)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
++- == Initial Plan ==
+   Filter (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+   +- InMemoryTableScan [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+         +- InMemoryRelation [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], StorageLevel(disk, memory, deserialized, 1 replicas)
+               +- *(1) ColumnarToRow
+                  +- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
+,None)
+
+(3) InMemoryTableScan
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+
+(4) InMemoryRelation
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@6f82ddec,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) ColumnarToRow
++- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
+,None)
+
+(5) Scan parquet
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Batched: true
+Location: InMemoryFileIndex [<projet>/data/silver]
+ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,weather_main:array<string>,weather_description:array<string>,rain_1h:double,snow_1h:double,clouds_all:double,flag_temp:bigint,flag_rain_1h:bigint,flag_snow_1h:bigint,flag_clouds_all:bigint,flag_traffic_volume:bigint,records:bigint,temp_c:double,traffic_volume:int>
+
+(6) ColumnarToRow [codegen id : 1]
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+
+(7) TableCacheQueryStage
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Arguments: 0
+
+(8) Filter [codegen id : 1]
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Condition : (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+
+(9) Filter
+Input [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Condition : (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+
+(10) AdaptiveSparkPlan
+Output [17]: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16]
+Arguments: isFinalPlan=true
+
+(11) InMemoryTableScan
+Output [2]: [date_time#0, holiday#3]
+Arguments: [date_time#0, holiday#3], [exists(holiday#3, lambdafunction(NOT (lambda x#19401 = None), lambda x#19401, false)), isnotnull(cast(date_time#0 as date))]
+
+(12) InMemoryRelation
+Arguments: [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@6f82ddec,StorageLevel(disk, memory, deserialized, 1 replicas),AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(1) Filter (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+   +- TableCacheQueryStage 0
+      +- InMemoryTableScan [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+            +- InMemoryRelation [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], StorageLevel(disk, memory, deserialized, 1 replicas)
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
++- == Initial Plan ==
+   Filter (isnotnull(date_time#0) AND (date_time#0 <= 2017-06-10 14:00:00))
+   +- InMemoryTableScan [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], [isnotnull(date_time#0), (date_time#0 <= 2017-06-10 14:00:00)]
+         +- InMemoryRelation [date_time#0, unique_records#1L, weather_count#2L, holiday#3, weather_main#4, weather_description#5, rain_1h#6, snow_1h#7, clouds_all#8, flag_temp#9L, flag_rain_1h#10L, flag_snow_1h#11L, flag_clouds_all#12L, flag_traffic_volume#13L, records#14L, temp_c#15, traffic_volume#16], StorageLevel(disk, memory, deserialized, 1 replicas)
+               +- *(1) ColumnarToRow
+                  +- FileScan parquet [date_time#0,unique_records#1L,weather_count#2L,holiday#3,weather_main#4,weather_description#5,rain_1h#6,snow_1h#7,clouds_all#8,flag_temp#9L,flag_rain_1h#10L,flag_snow_1h#11L,flag_clouds_all#12L,flag_traffic_volume#13L,records#14L,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<projet>/data/silver], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,unique_records:bigint,weather_count:bigint,holiday:array<string>,w...
+,None)
+
+(13) Filter
+Input [2]: [date_time#0, holiday#3]
+Condition : (exists(holiday#3, lambdafunction(NOT (lambda x#19401 = None), lambda x#19401, false)) AND isnotnull(cast(date_time#0 as date)))
+
+(14) Project
+Output [1]: [cast(date_time#0 as date) AS day#19382]
+Input [2]: [date_time#0, holiday#3]
+
+(15) HashAggregate
+Input [1]: [day#19382]
+Keys [1]: [day#19382]
+Functions: []
+Aggregate Attributes: []
+Results [1]: [day#19382]
+
+(16) Exchange
+Input [1]: [day#19382]
+Arguments: hashpartitioning(day#19382, 8), ENSURE_REQUIREMENTS, [plan_id=3536]
+
+(17) HashAggregate
+Input [1]: [day#19382]
+Keys [1]: [day#19382]
+Functions: []
+Aggregate Attributes: []
+Results [1]: [day#19382]
+
+(18) BroadcastExchange
+Input [1]: [day#19382]
+Arguments: HashedRelationBroadcastMode(List(input[0, date, true]),false), [plan_id=3539]
+
+(19) BroadcastHashJoin
+Left keys [1]: [cast(date_time#19383 as date)]
+Right keys [1]: [day#19382]
+Join type: LeftOuter
+Join condition: None
+
+(20) Project
+Output [3]: [traffic_volume#19399, isnotnull(day#19382) AS _groupingexpression#19810, hour(date_time#19383, Some(UTC)) AS _groupingexpression#19811]
+Input [3]: [date_time#19383, traffic_volume#19399, day#19382]
+
+(21) ObjectHashAggregate
+Input [3]: [traffic_volume#19399, _groupingexpression#19810, _groupingexpression#19811]
+Keys [2]: [_groupingexpression#19810, _groupingexpression#19811]
+Functions [5]: [partial_count(1), partial_avg(traffic_volume#19399), partial_percentile(traffic_volume#19399, 0.5, 1, 0, 0, false), partial_stddev_samp(cast(traffic_volume#19399 as double)), partial_percentile(traffic_volume#19399, [0.1,0.25,0.75,0.9], 1, 0, 0, false)]
+Aggregate Attributes [8]: [count#19982L, sum#19983, count#19984L, buf#19985, n#19431, avg#19432, m2#19433, buf#19986]
+Results [10]: [_groupingexpression#19810, _groupingexpression#19811, count#19987L, sum#19988, count#19989L, buf#19990, n#19436, avg#19437, m2#19438, buf#19991]
+
+(22) Exchange
+Input [10]: [_groupingexpression#19810, _groupingexpression#19811, count#19987L, sum#19988, count#19989L, buf#19990, n#19436, avg#19437, m2#19438, buf#19991]
+Arguments: hashpartitioning(_groupingexpression#19810, _groupingexpression#19811, 8), ENSURE_REQUIREMENTS, [plan_id=3544]
+
+(23) ObjectHashAggregate
+Input [10]: [_groupingexpression#19810, _groupingexpression#19811, count#19987L, sum#19988, count#19989L, buf#19990, n#19436, avg#19437, m2#19438, buf#19991]
+Keys [2]: [_groupingexpression#19810, _groupingexpression#19811]
+Functions [5]: [count(1), avg(traffic_volume#19399), percentile(traffic_volume#19399, 0.5, 1, 0, 0, false), stddev_samp(cast(traffic_volume#19399 as double)), percentile(traffic_volume#19399, [0.1,0.25,0.75,0.9], 1, 0, 0, false)]
+Aggregate Attributes [5]: [count(1)#19400L, avg(traffic_volume#19399)#19403, percentile(traffic_volume#19399, 0.5, 1, 0, 0, false)#19404, stddev_samp(cast(traffic_volume#19399 as double))#19413, percentile(traffic_volume#19399, [0.1,0.25,0.75,0.9], 1, 0, 0, false)#19414]
+Results [7]: [_groupingexpression#19810 AS marked#19375, _groupingexpression#19811 AS h#19376, count(1)#19400L AS n#19377L, avg(traffic_volume#19399)#19403 AS mean#19378, percentile(traffic_volume#19399, 0.5, 1, 0, 0, false)#19404 AS median#19379, stddev_samp(cast(traffic_volume#19399 as double))#19413 AS sd#19380, percentile(traffic_volume#19399, [0.1,0.25,0.75,0.9], 1, 0, 0, false)#19414 AS quantiles#19381]
+
+(24) Exchange
+Input [7]: [marked#19375, h#19376, n#19377L, mean#19378, median#19379, sd#19380, quantiles#19381]
+Arguments: rangepartitioning(marked#19375 ASC NULLS FIRST, h#19376 ASC NULLS FIRST, 8), ENSURE_REQUIREMENTS, [plan_id=3547]
+
+(25) Sort
+Input [7]: [marked#19375, h#19376, n#19377L, mean#19378, median#19379, sd#19380, quantiles#19381]
+Arguments: [marked#19375 ASC NULLS FIRST, h#19376 ASC NULLS FIRST], true, 0
+
+(26) AdaptiveSparkPlan
+Output [7]: [marked#19375, h#19376, n#19377L, mean#19378, median#19379, sd#19380, quantiles#19381]
+Arguments: isFinalPlan=false

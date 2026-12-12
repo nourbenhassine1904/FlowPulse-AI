@@ -1,0 +1,13 @@
+{
+  "conflicts": 0,
+  "end": "2018-09-30 23:00:00",
+  "exact_duplicates": 17,
+  "excess_rows": 7629,
+  "hours": 40575,
+  "missing_hours": 11976,
+  "multiple_weather": 5430,
+  "raw_rows": 48204,
+  "repeated_hours": 5445,
+  "silver_rows": 40575,
+  "start": "2012-10-02 09:00:00"
+}
