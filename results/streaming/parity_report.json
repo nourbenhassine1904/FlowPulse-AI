@@ -1,0 +1,9 @@
+{
+  "compared": 46,
+  "max_absolute_difference": 0.0,
+  "divergent": 0,
+  "wrong_level": 0,
+  "wrong_alert": 0,
+  "tolerance": 1e-07,
+  "unmatched": 2
+}

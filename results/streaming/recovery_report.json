@@ -1,0 +1,18 @@
+{
+  "incident_after_publication": true,
+  "spark_commit_before": false,
+  "spark_commit_after": true,
+  "unchanged": true,
+  "batches_after_restart": 5,
+  "duplicate_predictions": 0,
+  "duplicate_alerts": 0,
+  "duplicate_observations": 0,
+  "query_ids": [
+    "39bab06c-dbf9-43b0-91c7-d2831812fe42"
+  ],
+  "spark_runs": [
+    "29cf916d-23fb-4067-8fb5-e4b65acbbd43",
+    "2a0c9757-4950-4f67-bc44-2f3779b556f4",
+    "6d54eeef-8678-4c6e-a035-f53d8298a3dd"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "params": {
+    "numTrees": 24,
+    "maxDepth": 8,
+    "minInstancesPerNode": 8,
+    "seed": 492
+  },
+  "fit_seconds": 12.258912040999348,
+  "labels": [
+    "LOW",
+    "MODERATE",
+    "HIGH",
+    "CRITICAL"
+  ],
+  "matrix": [
+    [
+      2635,
+      63,
+      1,
+      0
+    ],
+    [
+      125,
+      1288,
+      99,
+      4
+    ],
+    [
+      0,
+      148,
+      649,
+      91
+    ],
+    [
+      0,
+      2,
+      84,
+      509
+    ]
+  ],
+  "classes": {
+    "LOW": {
+      "support": 2699,
+      "predicted": 2760,
+      "precision": 0.9547101449275363,
+      "recall": 0.9762875138940348,
+      "f1": 0.9653782744092324
+    },
+    "MODERATE": {
+      "support": 1516,
+      "predicted": 1501,
+      "precision": 0.8580946035976016,
+      "recall": 0.8496042216358839,
+      "f1": 0.8538283062645011
+    },
+    "HIGH": {
+      "support": 888,
+      "predicted": 833,
+      "precision": 0.7791116446578632,
+      "recall": 0.7308558558558559,
+      "f1": 0.7542126670540383
+    },
+    "CRITICAL": {
+      "support": 595,
+      "predicted": 604,
+      "precision": 0.8427152317880795,
+      "recall": 0.8554621848739495,
+      "f1": 0.8490408673894912
+    }
+  },
+  "n": 5698,
+  "accuracy": 0.8917163917163917,
+  "balanced_accuracy": 0.8530524440649311,
+  "macro_f1": 0.8556150287793158,
+  "critical_recall": 0.8554621848739495,
+  "critical_false_negatives": 86
+}

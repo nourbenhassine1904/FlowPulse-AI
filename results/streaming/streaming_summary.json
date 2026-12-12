@@ -1,0 +1,55 @@
+{
+  "inputs": 53,
+  "invalid": 2,
+  "late": 1,
+  "duplicate": 2,
+  "run": "test_61a8454e768d4f94995834e0b2c02edf",
+  "batches": 5,
+  "active_batches": 4,
+  "observations": 48,
+  "predictions": 48,
+  "alerts": 9,
+  "first_origin": "2018-03-09 12:00:00",
+  "last_origin": "2018-03-11 13:00:00",
+  "inference_ms": [
+    2692.016398001215,
+    2072.8163160001714,
+    1983.8417410010152,
+    3085.1094800000283
+  ],
+  "mean_ingestion_wait_s": 1.7230000000000003,
+  "mean_callback_ms": 2537.391929250134,
+  "callback_rows_s": 4.729265456261743,
+  "published_rows": 53,
+  "mean_publication_ms": 0.4478511997149326,
+  "fixed": {
+    "batches": 5,
+    "watermark": "2018-03-11T11:00:00.000Z",
+    "dropped": 0,
+    "windows": 15,
+    "contributions": 43,
+    "maximum": 6641,
+    "high_contributions": 13,
+    "unique_windows": 15
+  },
+  "sliding": {
+    "batches": 5,
+    "watermark": "2018-03-11T11:00:00.000Z",
+    "dropped": 0,
+    "windows": 47,
+    "contributions": 255,
+    "maximum": 6641,
+    "high_contributions": 78,
+    "unique_windows": 47
+  },
+  "probe": {
+    "batches": 6,
+    "watermark": "2018-03-11T11:00:00.000Z",
+    "dropped": 6,
+    "windows": 47,
+    "contributions": 255,
+    "maximum": 6641,
+    "high_contributions": 78,
+    "unique_windows": 47
+  }
+}

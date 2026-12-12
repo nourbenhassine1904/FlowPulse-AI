@@ -45,3 +45,35 @@ La première commande remplace les tables Gold et les rapports associés. Les op
 - [Résultats EDA et SQL](docs/EDA.md) · [Figures PNG](results/eda/figures/) · [Plans physiques](results/eda/plans.txt)
 - [Variables H+1](docs/FEATURE_ENGINEERING.md) · [Protocole ML](docs/ML_DATA_PROTOCOL.md) · [Rapports Gold](results/features/)
 - Les tables locales sont sous `data/gold/analytics/`, `data/gold/forecast/split=...` et `data/gold/metadata/`. Elles restent hors Git.
+
+## Phases 4 et 5 · Prévision H+1 et niveaux de volume
+
+Depuis la racine, avec les artefacts précédents disponibles, exécuter les tâches Spark successivement. Le premier entraînement remplace le champion local. Conserver les résultats d’une expérience avant toute nouvelle campagne. Pour consulter le bilan existant, aucun réentraînement n’est requis.
+
+```bash
+.venv/bin/python -m scripts.check_gold
+.venv/bin/python -m src.train_models
+.venv/bin/python -m src.compare_classifier
+.venv/bin/python -m src.final_evaluation
+.venv/bin/python -m src.ml_figures
+.venv/bin/python -m pytest tests -q
+.venv/bin/python -m scripts.check_notebooks
+```
+
+- [Prévision et protocole](docs/MACHINE_LEARNING.md) · [Résultats ML](results/ml/) · [Notebook 04](notebooks/04_spark_ml.ipynb)
+- [Niveaux de volume et alertes](docs/CONGESTION_INTELLIGENCE.md) · [Évaluation](results/congestion/) · [Notebook 05](notebooks/05_congestion.ipynb)
+
+Le comparateur de classification est facultatif pour la production des alertes et nécessaire pour reproduire le notebook 05. Le test est réservé au bilan final du modèle verrouillé sur validation. Les notebooks 02 à 05 s’exécutent sans réajustement. Les deux tests d’intégration du champion exigent son dossier local. Le pipeline Spark ML et son manifeste sont dans `models/forecast_champion/`. Les prédictions Parquet sont dans `data/gold/predictions/`. Ces deux dossiers sont locaux et doivent être générés lors d’une installation neuve.
+
+## Phase 6 · Rejeu et Structured Streaming
+
+Le [guide de démonstration](docs/DEMO_GUIDE.md) décrit le démarrage interactif en deux terminaux, l’arrêt et la reprise. Pour une démonstration finie avec incident simulé, choisir un identifiant encore inutilisé.
+
+```bash
+.venv/bin/python -m src.streaming.demo exemple01
+.venv/bin/python -m src.streaming.monitoring exemple01
+.venv/bin/python -m scripts.check_notebooks --only 06
+.venv/bin/python -m pytest tests -q
+```
+
+Le journal signale volontairement INCIDENT_APRES_PUBLICATION. La démonstration redémarre ensuite le flux sur le même checkpoint. [Architecture et résultats](docs/STRUCTURED_STREAMING.md) · [Notebook](notebooks/06_structured_streaming.ipynb) · [Rapports locaux](results/streaming/). Les sessions, modèles, checkpoints et rapports de rejeu sont des artefacts locaux à exclure de la publication. Le contrôle global des notebooks inclut désormais le 06 et nécessite une démonstration auditée.

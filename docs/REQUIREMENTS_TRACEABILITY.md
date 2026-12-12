@@ -6,11 +6,11 @@ Référence prioritaire, sujet privé « Projet : Prédiction du trafic urbain e
 |---|---|---|
 | §4 et §5 comprendre UCI 492 | scripts/download.py, raw_profile.json, notebook 01 | Réalisé |
 | §5 exploration et préparation justifiée | src/traffic.py, docs/DATA_ENGINEERING.md, rapports et tests | Audit et exploration réalisés, voir docs/EDA.md et src/analytics.py |
-| §5 prédire le volume, §6 Spark ML | Gold H+1, src/features.py et docs/ML_DATA_PROTOCOL.md | Données prêtes, entraînement et comparaison à faire |
-| §5 identifier la congestion | niveaux de volume, validation des limites | Prévu |
-| §3 et §5 flux optionnel, §6 Structured Streaming | replay, fenêtres et checkpoints | Prévu en option |
-| §5 évaluer, interpréter et proposer des améliorations | mesures hors échantillon et discussion | À faire |
+| §5 prédire le volume, §6 Spark ML | src/train_models.py, results/ml et docs/MACHINE_LEARNING.md | Réalisé et évalué |
+| §5 identifier la congestion | src/congestion.py et docs/CONGESTION_INTELLIGENCE.md | Indicateur indirect évalué |
+| §3 et §5 flux optionnel, §6 Structured Streaming | src/streaming, notebook 06, docs/STRUCTURED_STREAMING.md et tests/test_streaming.py | Rejeu local et reprise testés |
+| §5 évaluer, interpréter et proposer des améliorations | src/final_evaluation.py, rapports ML et catégories | Analyse réalisée, à intégrer au rapport final |
 | §6 PySpark et justification des outils complémentaires | src/session.py, Parquet pour les types et la relecture, pytest pour les régressions | Socle réalisé |
 | Remise par courriel du code complet exécutable et du rapport détaillé | README, futur rapport sur problème, approche, étapes, décisions, expériences, évaluation et perspectives | En attente |
 
-H+1, les trois couches et le tableau de bord sont des choix du binôme. Le cours de monitoring et son TP guident l’usage du cache, des partitions et d’AQE. Le guide Spark motive la lecture structurée. Les cours ML et streaming et le TP de flux serviront aux étapes ultérieures. Les supports restent hors Git.
+H+1, les trois couches et le tableau de bord sont des choix du binôme. Le cours de monitoring et son TP guident l’usage du cache, des partitions et d’AQE. Le guide Spark motive la lecture structurée. Les cours ML et streaming et le TP de flux guident les pipelines, les déclencheurs et le contrôle du temps événementiel. Les supports restent hors Git.

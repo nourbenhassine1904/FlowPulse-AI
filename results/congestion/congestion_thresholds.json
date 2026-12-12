@@ -1,0 +1,7 @@
+{
+  "p50": 3334.0,
+  "p75": 4928.0,
+  "p90": 5819.0,
+  "source": "train.label",
+  "convention": "Borne basse incluse, borne haute exclue"
+}

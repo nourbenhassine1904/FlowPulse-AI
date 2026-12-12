@@ -64,8 +64,22 @@ def with_labels(features, silver):
     return features.join(labels, "target_time", "inner")
 
 
+BASE = """temp_celsius rain_1h snow_1h clouds_all weather_main temp_celsius_missing
+rain_1h_missing snow_1h_missing clouds_all_missing hour day_of_week day_of_month month
+hour_sin hour_cos day_sin day_cos month_sin month_cos season is_weekend is_rush_hour""".split()
+EXTRA = """lag_1h lag_2h lag_3h lag_6h lag_12h lag_24h lag_48h lag_168h
+rolling_mean_3h rolling_count_3h rolling_std_3h rolling_mean_6h rolling_count_6h
+rolling_mean_12h rolling_count_12h rolling_mean_24h rolling_count_24h rolling_std_24h
+rolling_min_24h rolling_max_24h lag_1h_missing lag_2h_missing lag_3h_missing lag_6h_missing
+lag_12h_missing lag_24h_missing lag_48h_missing lag_168h_missing rolling_coverage_24h
+delta absolute_change relative_change trend_3h acceleration""".split()
+ALLOW = {"A": BASE, "B": BASE + EXTRA}
+
+
 def families(df):
-    full = [c for c in df.columns if c not in KEYS + ["split", "label"]]
-    base = [c for c in full if not c.startswith(("lag_", "rolling_")) and
-            c not in ("delta", "absolute_change", "relative_change", "trend_3h", "acceleration")]
-    return {"calendar_weather": base, "enhanced_temporal": full}
+    """Ne jamais introduire automatiquement une nouvelle colonne de Gold."""
+    missing = set(ALLOW["B"]).difference(df.columns)
+    if missing:
+        raise ValueError(f"Variables manquantes : {sorted(missing)}")
+    return {"calendar_weather": list(ALLOW["A"]),
+            "enhanced_temporal": [c for c in df.columns if c in ALLOW["B"]]}
