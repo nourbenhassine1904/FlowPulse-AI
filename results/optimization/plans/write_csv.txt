@@ -1,0 +1,4 @@
+Project [date_time#0, traffic_volume#16, temp_c#15, rain_1h#6, snow_1h#7, clouds_all#8, to_json(weather_main#4, Some(UTC)) AS weather_json#4377, to_json(holiday#3, Some(UTC)) AS holiday_json#4378]
++- *(1) ColumnarToRow
+   +- FileScan parquet [date_time#0,holiday#3,weather_main#4,rain_1h#6,snow_1h#7,clouds_all#8,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,holiday:array<string>,weather_main:array<string>,rain_1h:double,sn...
+

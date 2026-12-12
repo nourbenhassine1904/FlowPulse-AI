@@ -1,0 +1,13 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(2) HashAggregate(keys=[], functions=[count(1), sum(traffic_volume#4472), sum(xxhash64(traffic_volume#4472, 42))], output=[n#4490L, volume#4492L, fingerprint#4494L])
+   +- ShuffleQueryStage 0
+      +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=5127]
+         +- *(1) HashAggregate(keys=[], functions=[partial_count(1), partial_sum(traffic_volume#4472), partial_sum(xxhash64(traffic_volume#4472, 42))], output=[count#4502L, sum#4503L, sum#4504L])
+            +- FileScan csv [traffic_volume#4472] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[<source>, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<traffic_volume:int>
++- == Initial Plan ==
+   HashAggregate(keys=[], functions=[count(1), sum(traffic_volume#4472), sum(xxhash64(traffic_volume#4472, 42))], output=[n#4490L, volume#4492L, fingerprint#4494L])
+   +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=5118]
+      +- HashAggregate(keys=[], functions=[partial_count(1), partial_sum(traffic_volume#4472), partial_sum(xxhash64(traffic_volume#4472, 42))], output=[count#4502L, sum#4503L, sum#4504L])
+         +- FileScan csv [traffic_volume#4472] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[<source>, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<traffic_volume:int>
+

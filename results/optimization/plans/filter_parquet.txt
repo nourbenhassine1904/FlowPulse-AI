@@ -1,0 +1,16 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(2) HashAggregate(keys=[], functions=[count(1), sum(traffic_volume#4724), sum(xxhash64(date_time#4723, traffic_volume#4724, temp_c#4725, rain_1h#4726, snow_1h#4727, clouds_all#4728, weather_json#4729, holiday_json#4730, 42))], output=[n#4741L, volume#4743L, fingerprint#4745L])
+   +- ShuffleQueryStage 0
+      +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=5375]
+         +- *(1) HashAggregate(keys=[], functions=[partial_count(1), partial_sum(traffic_volume#4724), partial_sum(xxhash64(date_time#4723, traffic_volume#4724, temp_c#4725, rain_1h#4726, snow_1h#4727, clouds_all#4728, weather_json#4729, holiday_json#4730, 42))], output=[count#4760L, sum#4761L, sum#4762L])
+            +- *(1) Filter (isnotnull(traffic_volume#4724) AND (traffic_volume#4724 >= 4928))
+               +- *(1) ColumnarToRow
+                  +- FileScan parquet [date_time#4723,traffic_volume#4724,temp_c#4725,rain_1h#4726,snow_1h#4727,clouds_all#4728,weather_json#4729,holiday_json#4730] Batched: true, DataFilters: [isnotnull(traffic_volume#4724), (traffic_volume#4724 >= 4928)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>, PartitionFilters: [], PushedFilters: [IsNotNull(traffic_volume), GreaterThanOrEqual(traffic_volume,4928)], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int,temp_c:double,rain_1h:double,snow_1h:double,clo...
++- == Initial Plan ==
+   HashAggregate(keys=[], functions=[count(1), sum(traffic_volume#4724), sum(xxhash64(date_time#4723, traffic_volume#4724, temp_c#4725, rain_1h#4726, snow_1h#4727, clouds_all#4728, weather_json#4729, holiday_json#4730, 42))], output=[n#4741L, volume#4743L, fingerprint#4745L])
+   +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=5358]
+      +- HashAggregate(keys=[], functions=[partial_count(1), partial_sum(traffic_volume#4724), partial_sum(xxhash64(date_time#4723, traffic_volume#4724, temp_c#4725, rain_1h#4726, snow_1h#4727, clouds_all#4728, weather_json#4729, holiday_json#4730, 42))], output=[count#4760L, sum#4761L, sum#4762L])
+         +- Filter (isnotnull(traffic_volume#4724) AND (traffic_volume#4724 >= 4928))
+            +- FileScan parquet [date_time#4723,traffic_volume#4724,temp_c#4725,rain_1h#4726,snow_1h#4727,clouds_all#4728,weather_json#4729,holiday_json#4730] Batched: true, DataFilters: [isnotnull(traffic_volume#4724), (traffic_volume#4724 >= 4928)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>, PartitionFilters: [], PushedFilters: [IsNotNull(traffic_volume), GreaterThanOrEqual(traffic_volume,4928)], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int,temp_c:double,rain_1h:double,snow_1h:double,clo...
+

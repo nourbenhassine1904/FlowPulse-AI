@@ -1,0 +1,13 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(2) HashAggregate(keys=[], functions=[count(1), sum(traffic_volume#4420), sum(xxhash64(date_time#4419, traffic_volume#4420, temp_c#4421, rain_1h#4422, snow_1h#4423, clouds_all#4424, weather_json#4425, holiday_json#4426, 42))], output=[n#4436L, volume#4438L, fingerprint#4440L])
+   +- ShuffleQueryStage 0
+      +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=5095]
+         +- *(1) HashAggregate(keys=[], functions=[partial_count(1), partial_sum(traffic_volume#4420), partial_sum(xxhash64(date_time#4419, traffic_volume#4420, temp_c#4421, rain_1h#4422, snow_1h#4423, clouds_all#4424, weather_json#4425, holiday_json#4426, 42))], output=[count#4456L, sum#4457L, sum#4458L])
+            +- FileScan csv [date_time#4419,traffic_volume#4420,temp_c#4421,rain_1h#4422,snow_1h#4423,clouds_all#4424,weather_json#4425,holiday_json#4426] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[<source>, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int,temp_c:double,rain_1h:double,snow_1h:double,clo...
++- == Initial Plan ==
+   HashAggregate(keys=[], functions=[count(1), sum(traffic_volume#4420), sum(xxhash64(date_time#4419, traffic_volume#4420, temp_c#4421, rain_1h#4422, snow_1h#4423, clouds_all#4424, weather_json#4425, holiday_json#4426, 42))], output=[n#4436L, volume#4438L, fingerprint#4440L])
+   +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=5086]
+      +- HashAggregate(keys=[], functions=[partial_count(1), partial_sum(traffic_volume#4420), partial_sum(xxhash64(date_time#4419, traffic_volume#4420, temp_c#4421, rain_1h#4422, snow_1h#4423, clouds_all#4424, weather_json#4425, holiday_json#4426, 42))], output=[count#4456L, sum#4457L, sum#4458L])
+         +- FileScan csv [date_time#4419,traffic_volume#4420,temp_c#4421,rain_1h#4422,snow_1h#4423,clouds_all#4424,weather_json#4425,holiday_json#4426] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[<source>, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int,temp_c:double,rain_1h:double,snow_1h:double,clo...
+

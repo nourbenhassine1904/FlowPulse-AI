@@ -1,0 +1,13 @@
+*(3) HashAggregate(keys=[peak#7537], functions=[sum(traffic_volume#16), count(1)], output=[peak#7537, volume#7598L, n#7600L])
++- Exchange hashpartitioning(peak#7537, 8), ENSURE_REQUIREMENTS, [plan_id=7811]
+   +- *(2) HashAggregate(keys=[peak#7537], functions=[partial_sum(traffic_volume#16), partial_count(1)], output=[peak#7537, sum#7606L, count#7607L])
+      +- *(2) Project [traffic_volume#16, peak#7537]
+         +- *(2) BroadcastHashJoin [h#7540], [h#7536], Inner, BuildRight, false
+            :- *(2) Project [traffic_volume#16, hour(date_time#0, Some(UTC)) AS h#7540]
+            :  +- *(2) Filter isnotnull(hour(date_time#0, Some(UTC)))
+            :     +- *(2) ColumnarToRow
+            :        +- FileScan parquet [date_time#0,traffic_volume#16] Batched: true, DataFilters: [isnotnull(hour(date_time#0, Some(UTC)))], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
+            +- BroadcastExchange HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=7805]
+               +- *(1) Project [cast(id#7534L as int) AS h#7536, if ((((id#7534L >= 6) AND (id#7534L <= 9)) OR ((id#7534L >= 15) AND (id#7534L <= 18)))) 1 else 0 AS peak#7537]
+                  +- *(1) Range (0, 24, step=1, splits=2)
+

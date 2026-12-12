@@ -11,6 +11,7 @@ Référence prioritaire, sujet privé « Projet : Prédiction du trafic urbain e
 | §3 et §5 flux optionnel, §6 Structured Streaming | src/streaming, notebook 06, docs/STRUCTURED_STREAMING.md et tests/test_streaming.py | Rejeu local et reprise testés |
 | §5 évaluer, interpréter et proposer des améliorations | src/final_evaluation.py, rapports ML et catégories | Analyse réalisée, à intégrer au rapport final |
 | §6 PySpark et justification des outils complémentaires | src/session.py, Parquet pour les types et la relecture, pytest pour les régressions | Socle réalisé |
+| §5 et §6 évaluation des performances Spark | src/optimization, notebook 07, tests/test_optimization.py, results/optimization, docs/MONITORING_OPTIMIZATION.md et docs/BENCHMARK_PROTOCOL.md | 56 cas batch, neuf essais streaming, diagnostics UI et historique locaux validés |
 | Remise par courriel du code complet exécutable et du rapport détaillé | README, futur rapport sur problème, approche, étapes, décisions, expériences, évaluation et perspectives | En attente |
 
 H+1, les trois couches et le tableau de bord sont des choix du binôme. Le cours de monitoring et son TP guident l’usage du cache, des partitions et d’AQE. Le guide Spark motive la lecture structurée. Les cours ML et streaming et le TP de flux guident les pipelines, les déclencheurs et le contrôle du temps événementiel. Les supports restent hors Git.

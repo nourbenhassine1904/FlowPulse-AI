@@ -77,3 +77,16 @@ Le [guide de démonstration](docs/DEMO_GUIDE.md) décrit le démarrage interacti
 ```
 
 Le journal signale volontairement INCIDENT_APRES_PUBLICATION. La démonstration redémarre ensuite le flux sur le même checkpoint. [Architecture et résultats](docs/STRUCTURED_STREAMING.md) · [Notebook](notebooks/06_structured_streaming.ipynb) · [Rapports locaux](results/streaming/). Les sessions, modèles, checkpoints et rapports de rejeu sont des artefacts locaux à exclure de la publication. Le contrôle global des notebooks inclut désormais le 06 et nécessite une démonstration auditée.
+
+## Phase 7 · Monitoring et performances Spark
+
+Les [résultats et le contrat de lecture](docs/MONITORING_OPTIMIZATION.md) couvrent 56 cas batch, neuf essais streaming et la charge locale jusqu’à 4 057 500 lignes logiques. Les [douze figures](results/optimization/figures/) et les [plans](results/optimization/plans/) se consultent sans Spark. Les données répliquées servent uniquement à la mesure de charge.
+
+Depuis la racine, vérifier les rapports puis exécuter le [notebook 07](notebooks/07_monitoring_optimization.ipynb) avec Silver disponible.
+
+```bash
+.venv/bin/python -m pytest tests/test_optimization.py -q -k campaign
+.venv/bin/python -m scripts.check_notebooks --only 07
+```
+
+Le [protocole](docs/BENCHMARK_PROTOCOL.md) précise les prérequis et la reproduction. Le [guide de démonstration](docs/DEMO_GUIDE.md) décrit Spark UI et le History Server local. Le tableau de bord reste à développer.

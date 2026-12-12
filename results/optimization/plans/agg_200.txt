@@ -1,0 +1,7 @@
+*(2) HashAggregate(keys=[_groupingexpression#7156, _groupingexpression#7157], functions=[sum(traffic_volume#16), count(1)], output=[day#7129, hour#7130, volume#7149L, n#7151L])
++- Exchange hashpartitioning(_groupingexpression#7156, _groupingexpression#7157, 200), ENSURE_REQUIREMENTS, [plan_id=7117]
+   +- *(1) HashAggregate(keys=[_groupingexpression#7156, _groupingexpression#7157], functions=[partial_sum(traffic_volume#16), partial_count(1)], output=[_groupingexpression#7156, _groupingexpression#7157, sum#7160L, count#7161L])
+      +- *(1) Project [traffic_volume#16, weekday(cast(date_time#0 as date)) AS _groupingexpression#7156, hour(date_time#0, Some(UTC)) AS _groupingexpression#7157]
+         +- *(1) ColumnarToRow
+            +- FileScan parquet [date_time#0,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
+

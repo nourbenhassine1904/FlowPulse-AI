@@ -1,0 +1,32 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(3) HashAggregate(keys=[peak#7949], functions=[sum(traffic_volume#16), count(1)], output=[peak#7949, volume#7968L, n#7970L])
+   +- AQEShuffleRead coalesced
+      +- ShuffleQueryStage 1
+         +- Exchange hashpartitioning(peak#7949, 8), ENSURE_REQUIREMENTS, [plan_id=8808]
+            +- *(2) HashAggregate(keys=[peak#7949], functions=[partial_sum(traffic_volume#16), partial_count(1)], output=[peak#7949, sum#7976L, count#7977L])
+               +- *(2) Project [traffic_volume#16, peak#7949]
+                  +- *(2) BroadcastHashJoin [h#7952], [h#7948], Inner, BuildRight, false
+                     :- *(2) Project [traffic_volume#16, hour(date_time#0, Some(UTC)) AS h#7952]
+                     :  +- *(2) Generate explode(org.apache.spark.sql.catalyst.expressions.UnsafeArrayData@f38d8784), [date_time#0, traffic_volume#16], false, [sensor_id#7942]
+                     :     +- *(2) Filter isnotnull(hour(date_time#0, Some(UTC)))
+                     :        +- *(2) ColumnarToRow
+                     :           +- FileScan parquet [date_time#0,traffic_volume#16] Batched: true, DataFilters: [isnotnull(hour(date_time#0, Some(UTC)))], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
+                     +- BroadcastQueryStage 0
+                        +- BroadcastExchange HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=8742]
+                           +- *(1) Project [cast(id#7946L as int) AS h#7948, if ((((id#7946L >= 6) AND (id#7946L <= 9)) OR ((id#7946L >= 15) AND (id#7946L <= 18)))) 1 else 0 AS peak#7949]
+                              +- *(1) Range (0, 24, step=1, splits=2)
++- == Initial Plan ==
+   HashAggregate(keys=[peak#7949], functions=[sum(traffic_volume#16), count(1)], output=[peak#7949, volume#7968L, n#7970L])
+   +- Exchange hashpartitioning(peak#7949, 8), ENSURE_REQUIREMENTS, [plan_id=8720]
+      +- HashAggregate(keys=[peak#7949], functions=[partial_sum(traffic_volume#16), partial_count(1)], output=[peak#7949, sum#7976L, count#7977L])
+         +- Project [traffic_volume#16, peak#7949]
+            +- BroadcastHashJoin [h#7952], [h#7948], Inner, BuildRight, false
+               :- Project [traffic_volume#16, hour(date_time#0, Some(UTC)) AS h#7952]
+               :  +- Generate explode(org.apache.spark.sql.catalyst.expressions.UnsafeArrayData@f38d8784), [date_time#0, traffic_volume#16], false, [sensor_id#7942]
+               :     +- Filter isnotnull(hour(date_time#0, Some(UTC)))
+               :        +- FileScan parquet [date_time#0,traffic_volume#16] Batched: true, DataFilters: [isnotnull(hour(date_time#0, Some(UTC)))], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
+               +- BroadcastExchange HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=8715]
+                  +- Project [cast(id#7946L as int) AS h#7948, if ((((id#7946L >= 6) AND (id#7946L <= 9)) OR ((id#7946L >= 15) AND (id#7946L <= 18)))) 1 else 0 AS peak#7949]
+                     +- Range (0, 24, step=1, splits=2)
+

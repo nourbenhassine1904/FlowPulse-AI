@@ -1,0 +1,19 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(2) HashAggregate(keys=[_groupingexpression#7906, _groupingexpression#7907], functions=[sum(traffic_volume#16), count(1)], output=[day#7893, hour#7894, volume#7899L, n#7901L])
+   +- AQEShuffleRead coalesced
+      +- ShuffleQueryStage 0
+         +- Exchange hashpartitioning(_groupingexpression#7906, _groupingexpression#7907, 8), ENSURE_REQUIREMENTS, [plan_id=8590]
+            +- *(1) HashAggregate(keys=[_groupingexpression#7906, _groupingexpression#7907], functions=[partial_sum(traffic_volume#16), partial_count(1)], output=[_groupingexpression#7906, _groupingexpression#7907, sum#7910L, count#7911L])
+               +- *(1) Project [traffic_volume#16, weekday(cast(date_time#0 as date)) AS _groupingexpression#7906, hour(date_time#0, Some(UTC)) AS _groupingexpression#7907]
+                  +- *(1) Generate explode(org.apache.spark.sql.catalyst.expressions.UnsafeArrayData@f38d8784), [date_time#0, traffic_volume#16], false, [sensor_id#7889]
+                     +- *(1) ColumnarToRow
+                        +- FileScan parquet [date_time#0,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
++- == Initial Plan ==
+   HashAggregate(keys=[_groupingexpression#7906, _groupingexpression#7907], functions=[sum(traffic_volume#16), count(1)], output=[day#7893, hour#7894, volume#7899L, n#7901L])
+   +- Exchange hashpartitioning(_groupingexpression#7906, _groupingexpression#7907, 8), ENSURE_REQUIREMENTS, [plan_id=8568]
+      +- HashAggregate(keys=[_groupingexpression#7906, _groupingexpression#7907], functions=[partial_sum(traffic_volume#16), partial_count(1)], output=[_groupingexpression#7906, _groupingexpression#7907, sum#7910L, count#7911L])
+         +- Project [traffic_volume#16, weekday(cast(date_time#0 as date)) AS _groupingexpression#7906, hour(date_time#0, Some(UTC)) AS _groupingexpression#7907]
+            +- Generate explode(org.apache.spark.sql.catalyst.expressions.UnsafeArrayData@f38d8784), [date_time#0, traffic_volume#16], false, [sensor_id#7889]
+               +- FileScan parquet [date_time#0,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
+

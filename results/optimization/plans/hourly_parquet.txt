@@ -1,0 +1,17 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(2) HashAggregate(keys=[_groupingexpression#4802, _groupingexpression#4803], functions=[sum(traffic_volume#4768), count(1)], output=[day#4783, hour#4784, volume#4794L, n#4796L])
+   +- AQEShuffleRead coalesced
+      +- ShuffleQueryStage 0
+         +- Exchange hashpartitioning(_groupingexpression#4802, _groupingexpression#4803, 8), ENSURE_REQUIREMENTS, [plan_id=5421]
+            +- *(1) HashAggregate(keys=[_groupingexpression#4802, _groupingexpression#4803], functions=[partial_sum(traffic_volume#4768), partial_count(1)], output=[_groupingexpression#4802, _groupingexpression#4803, sum#4806L, count#4807L])
+               +- *(1) Project [traffic_volume#4768, weekday(cast(date_time#4767 as date)) AS _groupingexpression#4802, hour(date_time#4767, Some(UTC)) AS _groupingexpression#4803]
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [date_time#4767,traffic_volume#4768] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
++- == Initial Plan ==
+   HashAggregate(keys=[_groupingexpression#4802, _groupingexpression#4803], functions=[sum(traffic_volume#4768), count(1)], output=[day#4783, hour#4784, volume#4794L, n#4796L])
+   +- Exchange hashpartitioning(_groupingexpression#4802, _groupingexpression#4803, 8), ENSURE_REQUIREMENTS, [plan_id=5403]
+      +- HashAggregate(keys=[_groupingexpression#4802, _groupingexpression#4803], functions=[partial_sum(traffic_volume#4768), partial_count(1)], output=[_groupingexpression#4802, _groupingexpression#4803, sum#4806L, count#4807L])
+         +- Project [traffic_volume#4768, weekday(cast(date_time#4767 as date)) AS _groupingexpression#4802, hour(date_time#4767, Some(UTC)) AS _groupingexpression#4803]
+            +- FileScan parquet [date_time#4767,traffic_volume#4768] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
+

@@ -1,4 +1,4 @@
-# Démonstration locale · phase 6
+# Démonstration locale · phases 6 et 7
 
 Depuis la racine WSL, conserver les couches Silver et Gold, le catalogue, les seuils et models/forecast_champion. Utiliser une seule session JVM lourde à la fois. Choisir un identifiant inédit par démonstration, lettres, chiffres, tirets et soulignés. Une session existante ne sera pas écrasée.
 
@@ -57,3 +57,26 @@ Un arrêt peut interrompre un lot en cours. La prochaine exécution repart du ch
 ```
 
 La suite d’intégration lance de vraies requêtes et conserve des sessions uniques test_… et live_…. Elle nécessite les artefacts locaux des phases précédentes. Exécuter les commandes successivement, sans moteur interactif actif. Voir [le contrat des tables](STRUCTURED_STREAMING.md).
+
+## Phase 7 · Examiner Spark en direct
+
+Depuis la racine, terminer les autres sessions Spark et rester en boucle locale. Ne pas publier les ports ou les captures contenant chemins, identifiants et propriétés de la machine.
+
+```bash
+.venv/bin/python -m src.optimization.ui --seconds 300
+```
+
+1. Ouvrir dans le navigateur l’adresse imprimée par le terminal. La vérification locale a répondu HTTP 200 sur http://127.0.0.1:4040. Le port peut changer. L’Application ID permet de distinguer les sessions.
+2. Dans Jobs, retrouver le cache initial et sa réutilisation. Ouvrir Stages pour comparer les tâches, les lectures et écritures de shuffle, le spill et le GC. Dans Executors, repérer l’exécuteur local et ses quatre cœurs.
+3. Dans Storage, examiner l’intermédiaire matérialisé pendant la pause. Dans SQL / DataFrame, comparer SortMergeJoin et BroadcastHashJoin puis repérer l’agrégation finale. Dans Environment, contrôler les paramètres explicitement définis. La sortie du programme libère le cache et ferme l’interface.
+4. Pour Structured Streaming, utiliser séparément le moteur en direct de phase 6 avec un identifiant inédit. Surveiller la durée du trigger, le nombre de lignes reçues, le watermark et les lignes d’état. Pour la variante à 12 observations, remplacer --size 4 par --size 12 dès l’initialisation et conserver les intervalles prudents du guide. Ne pas modifier une session existante.
+
+## Revoir la campagne après arrêt
+
+```bash
+.venv/bin/python -m src.optimization.history --seconds 300
+```
+
+Le serveur lance le binaire de PySpark sur http://127.0.0.1:18080 et sélectionne le répertoire d’événements batch le plus récent. Attendre le message de chargement puis ouvrir FlowPulse-Performance. Chercher par exemple les groupes aqe_join_0-1 et aqe_join_1-1 dans Jobs et comparer les stages finaux. Le contrôle local a confirmé la présence de l’application via l’API. Le message SIGNAL TERM à la fin de la pause correspond à l’arrêt prévu du serveur.
+
+Sur une autre machine sans événements bruts, ouvrir directement les [mesures](../results/optimization/benchmark_results.csv), les [plans](../results/optimization/plans/) et les [figures](../results/optimization/figures/). Le [contrat de lecture](MONITORING_OPTIMIZATION.md) détaille le rapprochement par identifiant.

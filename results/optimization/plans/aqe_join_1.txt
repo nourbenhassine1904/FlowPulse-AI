@@ -1,0 +1,39 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(6) HashAggregate(keys=[peak#7385], functions=[sum(traffic_volume#16), count(1)], output=[peak#7385, volume#7446L, n#7448L])
+   +- AQEShuffleRead coalesced
+      +- ShuffleQueryStage 2
+         +- Exchange hashpartitioning(peak#7385, 32), ENSURE_REQUIREMENTS, [plan_id=7615]
+            +- *(5) HashAggregate(keys=[peak#7385], functions=[partial_sum(traffic_volume#16), partial_count(1)], output=[peak#7385, sum#7454L, count#7455L])
+               +- *(5) Project [traffic_volume#16, peak#7385]
+                  +- *(5) SortMergeJoin [h#7388], [h#7384], Inner
+                     :- *(3) Sort [h#7388 ASC NULLS FIRST], false, 0
+                     :  +- AQEShuffleRead coalesced
+                     :     +- ShuffleQueryStage 0
+                     :        +- Exchange hashpartitioning(h#7388, 32), ENSURE_REQUIREMENTS, [plan_id=7513]
+                     :           +- *(1) Project [traffic_volume#16, hour(date_time#0, Some(UTC)) AS h#7388]
+                     :              +- *(1) Filter isnotnull(hour(date_time#0, Some(UTC)))
+                     :                 +- *(1) ColumnarToRow
+                     :                    +- FileScan parquet [date_time#0,traffic_volume#16] Batched: true, DataFilters: [isnotnull(hour(date_time#0, Some(UTC)))], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
+                     +- *(4) Sort [h#7384 ASC NULLS FIRST], false, 0
+                        +- AQEShuffleRead coalesced
+                           +- ShuffleQueryStage 1
+                              +- Exchange hashpartitioning(h#7384, 32), ENSURE_REQUIREMENTS, [plan_id=7526]
+                                 +- *(2) Project [cast(id#7382L as int) AS h#7384, if ((((id#7382L >= 6) AND (id#7382L <= 9)) OR ((id#7382L >= 15) AND (id#7382L <= 18)))) 1 else 0 AS peak#7385]
+                                    +- *(2) Range (0, 24, step=1, splits=2)
++- == Initial Plan ==
+   HashAggregate(keys=[peak#7385], functions=[sum(traffic_volume#16), count(1)], output=[peak#7385, volume#7446L, n#7448L])
+   +- Exchange hashpartitioning(peak#7385, 32), ENSURE_REQUIREMENTS, [plan_id=7478]
+      +- HashAggregate(keys=[peak#7385], functions=[partial_sum(traffic_volume#16), partial_count(1)], output=[peak#7385, sum#7454L, count#7455L])
+         +- Project [traffic_volume#16, peak#7385]
+            +- SortMergeJoin [h#7388], [h#7384], Inner
+               :- Sort [h#7388 ASC NULLS FIRST], false, 0
+               :  +- Exchange hashpartitioning(h#7388, 32), ENSURE_REQUIREMENTS, [plan_id=7470]
+               :     +- Project [traffic_volume#16, hour(date_time#0, Some(UTC)) AS h#7388]
+               :        +- Filter isnotnull(hour(date_time#0, Some(UTC)))
+               :           +- FileScan parquet [date_time#0,traffic_volume#16] Batched: true, DataFilters: [isnotnull(hour(date_time#0, Some(UTC)))], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
+               +- Sort [h#7384 ASC NULLS FIRST], false, 0
+                  +- Exchange hashpartitioning(h#7384, 32), ENSURE_REQUIREMENTS, [plan_id=7471]
+                     +- Project [cast(id#7382L as int) AS h#7384, if ((((id#7382L >= 6) AND (id#7382L <= 9)) OR ((id#7382L >= 15) AND (id#7382L <= 18)))) 1 else 0 AS peak#7385]
+                        +- Range (0, 24, step=1, splits=2)
+

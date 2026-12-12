@@ -1,0 +1,42 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(4) HashAggregate(keys=[], functions=[count(1), sum(traffic_volume#8502), sum(xxhash64(traffic_volume#8502, lag_168h#8149, rolling_mean_24h#8157, rolling_count_24h#8158L, 42))], output=[n#8508L, volume#8510L, fingerprint#8512L])
+   +- *(4) HashAggregate(keys=[], functions=[partial_count(1), partial_sum(traffic_volume#8502), partial_sum(xxhash64(traffic_volume#8502, lag_168h#8149, rolling_mean_24h#8157, rolling_count_24h#8158L, 42))], output=[count#8523L, sum#8524L, sum#8525L])
+      +- *(4) Project [lag_1h#8142 AS traffic_volume#8502, lag_168h#8149, rolling_mean_24h#8157, rolling_count_24h#8158L]
+         +- *(4) Filter isnotnull(traffic_volume#8105)
+            +- Window [lag(traffic_volume#8105, 0, null) windowspecdefinition(date_time#8087 ASC NULLS FIRST, specifiedwindowframe(RowFrame, 0, 0)) AS lag_1h#8142, lag(traffic_volume#8105, -167, null) windowspecdefinition(date_time#8087 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -167, -167)) AS lag_168h#8149, avg(traffic_volume#8105) windowspecdefinition(date_time#8087 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -23, currentrow$())) AS rolling_mean_24h#8157, count(traffic_volume#8105) windowspecdefinition(date_time#8087 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -23, currentrow$())) AS rolling_count_24h#8158L], [date_time#8087 ASC NULLS FIRST]
+               +- *(3) Sort [date_time#8087 ASC NULLS FIRST], false, 0
+                  +- *(3) Project [date_time#8087, traffic_volume#8105]
+                     +- *(3) BroadcastHashJoin [date_time#8087], [date_time#8089], LeftOuter, BuildRight, false
+                        :- *(3) Generate explode(_gen_input_0#8085), false, [date_time#8087]
+                        :  +- *(3) Filter ((size(_gen_input_0#8085, true) > 0) AND isnotnull(_gen_input_0#8085))
+                        :     +- *(3) HashAggregate(keys=[], functions=[min(date_time#0), max(date_time#0)], output=[_gen_input_0#8085])
+                        :        +- ShuffleQueryStage 0
+                        :           +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=9208]
+                        :              +- *(1) HashAggregate(keys=[], functions=[partial_min(date_time#0), partial_max(date_time#0)], output=[min#8528, max#8529])
+                        :                 +- *(1) ColumnarToRow
+                        :                    +- FileScan parquet [date_time#0] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz>
+                        +- BroadcastQueryStage 1
+                           +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, timestamp_ntz, false]),false), [plan_id=9230]
+                              +- *(2) Filter isnotnull(date_time#8089)
+                                 +- *(2) ColumnarToRow
+                                    +- FileScan parquet [date_time#8089,traffic_volume#8105] Batched: true, DataFilters: [isnotnull(date_time#8089)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [IsNotNull(date_time)], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
++- == Initial Plan ==
+   HashAggregate(keys=[], functions=[count(1), sum(traffic_volume#8502), sum(xxhash64(traffic_volume#8502, lag_168h#8149, rolling_mean_24h#8157, rolling_count_24h#8158L, 42))], output=[n#8508L, volume#8510L, fingerprint#8512L])
+   +- HashAggregate(keys=[], functions=[partial_count(1), partial_sum(traffic_volume#8502), partial_sum(xxhash64(traffic_volume#8502, lag_168h#8149, rolling_mean_24h#8157, rolling_count_24h#8158L, 42))], output=[count#8523L, sum#8524L, sum#8525L])
+      +- Project [lag_1h#8142 AS traffic_volume#8502, lag_168h#8149, rolling_mean_24h#8157, rolling_count_24h#8158L]
+         +- Filter isnotnull(traffic_volume#8105)
+            +- Window [lag(traffic_volume#8105, 0, null) windowspecdefinition(date_time#8087 ASC NULLS FIRST, specifiedwindowframe(RowFrame, 0, 0)) AS lag_1h#8142, lag(traffic_volume#8105, -167, null) windowspecdefinition(date_time#8087 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -167, -167)) AS lag_168h#8149, avg(traffic_volume#8105) windowspecdefinition(date_time#8087 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -23, currentrow$())) AS rolling_mean_24h#8157, count(traffic_volume#8105) windowspecdefinition(date_time#8087 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -23, currentrow$())) AS rolling_count_24h#8158L], [date_time#8087 ASC NULLS FIRST]
+               +- Sort [date_time#8087 ASC NULLS FIRST], false, 0
+                  +- Project [date_time#8087, traffic_volume#8105]
+                     +- BroadcastHashJoin [date_time#8087], [date_time#8089], LeftOuter, BuildRight, false
+                        :- Generate explode(_gen_input_0#8085), false, [date_time#8087]
+                        :  +- Filter ((size(_gen_input_0#8085, true) > 0) AND isnotnull(_gen_input_0#8085))
+                        :     +- HashAggregate(keys=[], functions=[min(date_time#0), max(date_time#0)], output=[_gen_input_0#8085])
+                        :        +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=9182]
+                        :           +- HashAggregate(keys=[], functions=[partial_min(date_time#0), partial_max(date_time#0)], output=[min#8528, max#8529])
+                        :              +- FileScan parquet [date_time#0] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz>
+                        +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, timestamp_ntz, false]),false), [plan_id=9187]
+                           +- Filter isnotnull(date_time#8089)
+                              +- FileScan parquet [date_time#8089,traffic_volume#8105] Batched: true, DataFilters: [isnotnull(date_time#8089)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [IsNotNull(date_time)], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
+

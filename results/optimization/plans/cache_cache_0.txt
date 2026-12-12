@@ -1,0 +1,47 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(2) HashAggregate(keys=[dow#5001], functions=[sum(volume#5017L), sum(n#5021L), sum(temp_sum#5019)], output=[dow#5001, volume#5071L, n#5073L, temperature#5075])
+   +- AQEShuffleRead coalesced
+      +- ShuffleQueryStage 1
+         +- Exchange hashpartitioning(dow#5001, 8), ENSURE_REQUIREMENTS, [plan_id=5935]
+            +- *(1) HashAggregate(keys=[dow#5001], functions=[partial_sum(volume#5017L), partial_sum(n#5021L), partial_sum(temp_sum#5019)], output=[dow#5001, sum#5173L, sum#5174L, sum#5175])
+               +- TableCacheQueryStage 0
+                  +- InMemoryTableScan [dow#5001, volume#5017L, temp_sum#5019, n#5021L]
+                        +- InMemoryRelation [h#5000, dow#5001, conditions#5002, volume#5017L, temp_sum#5019, n#5021L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                              +- AdaptiveSparkPlan isFinalPlan=true
+                              +- == Final Plan ==
+                                 *(2) HashAggregate(keys=[h#5000, dow#5001, conditions#5002], functions=[sum(traffic_volume#16), sum(temperature#5003), count(1)], output=[h#5000, dow#5001, conditions#5002, volume#5017L, temp_sum#5019, n#5021L])
+                                 +- ShuffleQueryStage 0
+                                    +- Exchange hashpartitioning(h#5000, dow#5001, conditions#5002, 8), ENSURE_REQUIREMENTS, [plan_id=5904]
+                                       +- *(1) HashAggregate(keys=[h#5000, dow#5001, conditions#5002], functions=[partial_sum(traffic_volume#16), partial_sum(temperature#5003), partial_count(1)], output=[h#5000, dow#5001, conditions#5002, sum#5031L, sum#5032, count#5033L])
+                                          +- *(1) Project [traffic_volume#16, hour(date_time#0, Some(UTC)) AS h#5000, weekday(cast(date_time#0 as date)) AS dow#5001, size(weather_main#4, true) AS conditions#5002, round((coalesce(temp_c#15, 0.0) * 1000.0), 0) AS temperature#5003]
+                                             +- *(1) ColumnarToRow
+                                                +- FileScan parquet [date_time#0,weather_main#4,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,weather_main:array<string>,temp_c:double,traffic_volume:int>
+                              +- == Initial Plan ==
+                                 HashAggregate(keys=[h#5000, dow#5001, conditions#5002], functions=[sum(traffic_volume#16), sum(temperature#5003), count(1)], output=[h#5000, dow#5001, conditions#5002, volume#5017L, temp_sum#5019, n#5021L])
+                                 +- Exchange hashpartitioning(h#5000, dow#5001, conditions#5002, 8), ENSURE_REQUIREMENTS, [plan_id=5864]
+                                    +- HashAggregate(keys=[h#5000, dow#5001, conditions#5002], functions=[partial_sum(traffic_volume#16), partial_sum(temperature#5003), partial_count(1)], output=[h#5000, dow#5001, conditions#5002, sum#5031L, sum#5032, count#5033L])
+                                       +- Project [traffic_volume#16, hour(date_time#0, Some(UTC)) AS h#5000, weekday(cast(date_time#0 as date)) AS dow#5001, size(weather_main#4, true) AS conditions#5002, round((coalesce(temp_c#15, 0.0) * 1000.0), 0) AS temperature#5003]
+                                          +- FileScan parquet [date_time#0,weather_main#4,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,weather_main:array<string>,temp_c:double,traffic_volume:int>
++- == Initial Plan ==
+   HashAggregate(keys=[dow#5001], functions=[sum(volume#5017L), sum(n#5021L), sum(temp_sum#5019)], output=[dow#5001, volume#5071L, n#5073L, temperature#5075])
+   +- Exchange hashpartitioning(dow#5001, 8), ENSURE_REQUIREMENTS, [plan_id=5877]
+      +- HashAggregate(keys=[dow#5001], functions=[partial_sum(volume#5017L), partial_sum(n#5021L), partial_sum(temp_sum#5019)], output=[dow#5001, sum#5173L, sum#5174L, sum#5175])
+         +- InMemoryTableScan [dow#5001, volume#5017L, temp_sum#5019, n#5021L]
+               +- InMemoryRelation [h#5000, dow#5001, conditions#5002, volume#5017L, temp_sum#5019, n#5021L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     +- AdaptiveSparkPlan isFinalPlan=true
+                     +- == Final Plan ==
+                        *(2) HashAggregate(keys=[h#5000, dow#5001, conditions#5002], functions=[sum(traffic_volume#16), sum(temperature#5003), count(1)], output=[h#5000, dow#5001, conditions#5002, volume#5017L, temp_sum#5019, n#5021L])
+                        +- ShuffleQueryStage 0
+                           +- Exchange hashpartitioning(h#5000, dow#5001, conditions#5002, 8), ENSURE_REQUIREMENTS, [plan_id=5904]
+                              +- *(1) HashAggregate(keys=[h#5000, dow#5001, conditions#5002], functions=[partial_sum(traffic_volume#16), partial_sum(temperature#5003), partial_count(1)], output=[h#5000, dow#5001, conditions#5002, sum#5031L, sum#5032, count#5033L])
+                                 +- *(1) Project [traffic_volume#16, hour(date_time#0, Some(UTC)) AS h#5000, weekday(cast(date_time#0 as date)) AS dow#5001, size(weather_main#4, true) AS conditions#5002, round((coalesce(temp_c#15, 0.0) * 1000.0), 0) AS temperature#5003]
+                                    +- *(1) ColumnarToRow
+                                       +- FileScan parquet [date_time#0,weather_main#4,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,weather_main:array<string>,temp_c:double,traffic_volume:int>
+                     +- == Initial Plan ==
+                        HashAggregate(keys=[h#5000, dow#5001, conditions#5002], functions=[sum(traffic_volume#16), sum(temperature#5003), count(1)], output=[h#5000, dow#5001, conditions#5002, volume#5017L, temp_sum#5019, n#5021L])
+                        +- Exchange hashpartitioning(h#5000, dow#5001, conditions#5002, 8), ENSURE_REQUIREMENTS, [plan_id=5864]
+                           +- HashAggregate(keys=[h#5000, dow#5001, conditions#5002], functions=[partial_sum(traffic_volume#16), partial_sum(temperature#5003), partial_count(1)], output=[h#5000, dow#5001, conditions#5002, sum#5031L, sum#5032, count#5033L])
+                              +- Project [traffic_volume#16, hour(date_time#0, Some(UTC)) AS h#5000, weekday(cast(date_time#0 as date)) AS dow#5001, size(weather_main#4, true) AS conditions#5002, round((coalesce(temp_c#15, 0.0) * 1000.0), 0) AS temperature#5003]
+                                 +- FileScan parquet [date_time#0,weather_main#4,temp_c#15,traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,weather_main:array<string>,temp_c:double,traffic_volume:int>
+

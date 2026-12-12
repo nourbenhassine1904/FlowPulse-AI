@@ -1,0 +1,18 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(2) HashAggregate(keys=[], functions=[count(1), sum(traffic_volume#16), sum(xxhash64(date_time#0, traffic_volume#16, sensor_id#8008, 42))], output=[n#8013L, volume#8015L, fingerprint#8017L])
+   +- ShuffleQueryStage 0
+      +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=8939]
+         +- *(1) HashAggregate(keys=[], functions=[partial_count(1), partial_sum(traffic_volume#16), partial_sum(xxhash64(date_time#0, traffic_volume#16, sensor_id#8008, 42))], output=[count#8027L, sum#8028L, sum#8029L])
+            +- *(1) Generate explode(org.apache.spark.sql.catalyst.expressions.UnsafeArrayData@6a493e17), [date_time#0, traffic_volume#16], false, [sensor_id#8008]
+               +- *(1) Filter (isnotnull(traffic_volume#16) AND (traffic_volume#16 >= 4928))
+                  +- *(1) ColumnarToRow
+                     +- FileScan parquet [date_time#0,traffic_volume#16] Batched: true, DataFilters: [isnotnull(traffic_volume#16), (traffic_volume#16 >= 4928)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [IsNotNull(traffic_volume), GreaterThanOrEqual(traffic_volume,4928)], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
++- == Initial Plan ==
+   HashAggregate(keys=[], functions=[count(1), sum(traffic_volume#16), sum(xxhash64(date_time#0, traffic_volume#16, sensor_id#8008, 42))], output=[n#8013L, volume#8015L, fingerprint#8017L])
+   +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=8918]
+      +- HashAggregate(keys=[], functions=[partial_count(1), partial_sum(traffic_volume#16), partial_sum(xxhash64(date_time#0, traffic_volume#16, sensor_id#8008, 42))], output=[count#8027L, sum#8028L, sum#8029L])
+         +- Generate explode(org.apache.spark.sql.catalyst.expressions.UnsafeArrayData@6a493e17), [date_time#0, traffic_volume#16], false, [sensor_id#8008]
+            +- Filter (isnotnull(traffic_volume#16) AND (traffic_volume#16 >= 4928))
+               +- FileScan parquet [date_time#0,traffic_volume#16] Batched: true, DataFilters: [isnotnull(traffic_volume#16), (traffic_volume#16 >= 4928)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [IsNotNull(traffic_volume), GreaterThanOrEqual(traffic_volume,4928)], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
+

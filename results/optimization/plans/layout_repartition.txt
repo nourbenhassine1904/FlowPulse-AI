@@ -1,0 +1,8 @@
+*(3) HashAggregate(keys=[_nondeterministic#7662], functions=[count(1), sum(traffic_volume#16)], output=[pid#7640, n#7659L, volume#7661L])
++- Exchange hashpartitioning(_nondeterministic#7662, 8), ENSURE_REQUIREMENTS, [plan_id=7909]
+   +- *(2) HashAggregate(keys=[_nondeterministic#7662], functions=[partial_count(1), partial_sum(traffic_volume#16)], output=[_nondeterministic#7662, count#7668L, sum#7669L])
+      +- *(2) Project [traffic_volume#16, SPARK_PARTITION_ID() AS _nondeterministic#7662]
+         +- Exchange RoundRobinPartitioning(2), REPARTITION_BY_NUM, [plan_id=7904]
+            +- *(1) ColumnarToRow
+               +- FileScan parquet [traffic_volume#16] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[<source>], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<traffic_volume:int>
+

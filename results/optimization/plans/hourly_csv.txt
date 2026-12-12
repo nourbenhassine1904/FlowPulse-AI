@@ -1,0 +1,16 @@
+AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(2) HashAggregate(keys=[_groupingexpression#4597, _groupingexpression#4598], functions=[sum(traffic_volume#4563), count(1)], output=[day#4578, hour#4579, volume#4589L, n#4591L])
+   +- AQEShuffleRead coalesced
+      +- ShuffleQueryStage 0
+         +- Exchange hashpartitioning(_groupingexpression#4597, _groupingexpression#4598, 8), ENSURE_REQUIREMENTS, [plan_id=5208]
+            +- *(1) HashAggregate(keys=[_groupingexpression#4597, _groupingexpression#4598], functions=[partial_sum(traffic_volume#4563), partial_count(1)], output=[_groupingexpression#4597, _groupingexpression#4598, sum#4601L, count#4602L])
+               +- *(1) Project [traffic_volume#4563, weekday(cast(date_time#4562 as date)) AS _groupingexpression#4597, hour(date_time#4562, Some(UTC)) AS _groupingexpression#4598]
+                  +- FileScan csv [date_time#4562,traffic_volume#4563] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[<source>, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
++- == Initial Plan ==
+   HashAggregate(keys=[_groupingexpression#4597, _groupingexpression#4598], functions=[sum(traffic_volume#4563), count(1)], output=[day#4578, hour#4579, volume#4589L, n#4591L])
+   +- Exchange hashpartitioning(_groupingexpression#4597, _groupingexpression#4598, 8), ENSURE_REQUIREMENTS, [plan_id=5195]
+      +- HashAggregate(keys=[_groupingexpression#4597, _groupingexpression#4598], functions=[partial_sum(traffic_volume#4563), partial_count(1)], output=[_groupingexpression#4597, _groupingexpression#4598, sum#4601L, count#4602L])
+         +- Project [traffic_volume#4563, weekday(cast(date_time#4562 as date)) AS _groupingexpression#4597, hour(date_time#4562, Some(UTC)) AS _groupingexpression#4598]
+            +- FileScan csv [date_time#4562,traffic_volume#4563] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[<source>, PartitionFilters: [], PushedFilters: [], ReadSchema: struct<date_time:timestamp_ntz,traffic_volume:int>
+

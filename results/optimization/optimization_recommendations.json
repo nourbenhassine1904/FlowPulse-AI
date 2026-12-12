@@ -1,0 +1,108 @@
+{
+  "storage_write": {
+    "reference": "write_csv",
+    "fastest": "write_parquet",
+    "speedups": {
+      "write_csv": 1.0,
+      "write_parquet": 1.2249353956937719
+    }
+  },
+  "storage_full": {
+    "reference": "full_csv",
+    "fastest": "full_parquet",
+    "speedups": {
+      "full_csv": 1.0,
+      "full_parquet": 2.8800680955409574
+    }
+  },
+  "storage_project": {
+    "reference": "project_csv",
+    "fastest": "project_parquet",
+    "speedups": {
+      "project_csv": 1.0,
+      "project_parquet": 1.3524273882229034
+    }
+  },
+  "storage_filter": {
+    "reference": "filter_csv",
+    "fastest": "filter_parquet",
+    "speedups": {
+      "filter_csv": 1.0,
+      "filter_parquet": 2.1732278998469616
+    }
+  },
+  "storage_hourly": {
+    "reference": "hourly_csv",
+    "fastest": "hourly_parquet",
+    "speedups": {
+      "hourly_csv": 1.0,
+      "hourly_parquet": 1.4055597304042617
+    }
+  },
+  "cache": {
+    "reference": "cache_none_total",
+    "fastest": "cache_cache_total",
+    "speedups": {
+      "cache_none_total": 1.0,
+      "cache_cache_total": 1.3127077454618066,
+      "cache_persist_total": 1.1505431201653966
+    }
+  },
+  "join_strategy": {
+    "reference": "merge",
+    "fastest": "merge",
+    "speedups": {
+      "merge": 1.0,
+      "broadcast": 0.6895284774746121
+    }
+  },
+  "layout": {
+    "reference": "layout_original",
+    "fastest": "layout_original",
+    "speedups": {
+      "layout_original": 1.0,
+      "layout_coalesce": 0.9305529331802613,
+      "layout_repartition": 0.6324224177991734
+    }
+  },
+  "aqe_agg": {
+    "reference": "aqe_agg_0",
+    "fastest": "aqe_agg_1",
+    "speedups": {
+      "aqe_agg_0": 1.0,
+      "aqe_agg_1": 1.9253125990619129
+    }
+  },
+  "partitions_agg": {
+    "reference": "agg_8",
+    "fastest": "agg_8",
+    "speedups": {
+      "agg_8": 1.0,
+      "agg_2": 0.9474533025307765,
+      "agg_4": 0.9063198380734655,
+      "agg_16": 0.6952113336916264,
+      "agg_32": 0.5077989044088673,
+      "agg_200": 0.15271840375710638
+    }
+  },
+  "aqe_join": {
+    "reference": "aqe_join_0",
+    "fastest": "aqe_join_1",
+    "speedups": {
+      "aqe_join_0": 1.0,
+      "aqe_join_1": 1.7013264755627597
+    }
+  },
+  "partitions_join": {
+    "reference": "join_8",
+    "fastest": "join_4",
+    "speedups": {
+      "join_8": 1.0,
+      "join_2": 0.9003183987534393,
+      "join_4": 1.0273671403197995,
+      "join_16": 0.8690297397899236,
+      "join_32": 0.5394828059992258,
+      "join_200": 0.13834391554239675
+    }
+  }
+}
