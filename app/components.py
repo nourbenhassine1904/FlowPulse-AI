@@ -24,7 +24,11 @@ def metrics(*pairs):
     for col,(label,value) in zip(st.columns(len(pairs)),pairs):
         if pd.isna(value):
             value = "—"
-        elif not isinstance(value,str):
+        elif isinstance(value,str):
+            value = value.replace(".",",").replace("%"," %")
+        elif isinstance(value,float) and not value.is_integer():
+            value = f"{value:,.2f}".replace(","," ").replace(".",",")
+        else:
             value = f"{value:,.0f}".replace(","," ")
         col.metric(label,value)
 
@@ -51,4 +55,7 @@ def table(df):
     if df.empty:
         st.info("Aucun résultat disponible pour cette sélection.")
     else:
-        st.dataframe(df,hide_index=True,width="stretch")
+        labels = {"target_time":"Cible H+1","forecast_origin":"Origine H","predicted_risk":"Niveau prévu",
+                  "predicted_volume":"Prévision (véh/h)","timestamp":"Début UTC","rows_s":"Lignes/s",
+                  "trigger_ms":"Trigger (ms)","high_count":"HIGH ou plus","mean_volume":"Moyenne (véh/h)"}
+        st.dataframe(df,hide_index=True,width="stretch",column_config=labels)

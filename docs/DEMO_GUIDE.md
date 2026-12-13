@@ -92,3 +92,17 @@ Depuis la racine, terminer les autres sessions Spark et rester en boucle locale.
 Le serveur lance le binaire de PySpark sur http://127.0.0.1:18080 et sélectionne le répertoire d’événements batch le plus récent. Attendre le message de chargement puis ouvrir FlowPulse-Performance. Chercher par exemple les groupes aqe_join_0-1 et aqe_join_1-1 dans Jobs et comparer les stages finaux. Le contrôle local a confirmé la présence de l’application via l’API. Le message SIGNAL TERM à la fin de la pause correspond à l’arrêt prévu du serveur.
 
 Sur une autre machine sans événements bruts, ouvrir directement les [mesures](../results/optimization/benchmark_results.csv), les [plans](../results/optimization/plans/) et les [figures](../results/optimization/figures/). Le [contrat de lecture](MONITORING_OPTIMIZATION.md) détaille le rapprochement par identifiant.
+
+## Répétition finale sous Windows et WSL2
+
+Pendant le rejeu, ouvrir l’URL Spark UI affichée, puis Structured Streaming. Le test depuis Windows sur cette installation a échoué sur localhost:4040 alors que la même page répondait dans WSL. Si l’interface WSL est privée et isolée, démarrer directement la démonstration avec la commande suivante dans le deuxième terminal.
+
+```bash
+FLOWPULSE_WSL=1 .venv/bin/python -m scripts.demo_live
+```
+
+Ce préfixe concerne le pilote Spark et son interface. Laisser Streamlit en boucle locale. Utiliser l’adresse privée affichée pour cette exécution, susceptible de changer après redémarrage. Ne pas publier les ports. Le contrôle Windows de la page Jobs a donné HTTP 200 avec ce mode sur la démo courte src.optimization.ui. Le rejeu intégré a été exécuté en boucle locale.
+
+Revenir au tableau de bord et vérifier séparément les 48 observations, le drainage et l’arrêt du moteur. Montrer les alertes HIGH et CRITICAL, les 45 évaluations différées et les fenêtres encore ouvertes au-delà du watermark. Dans Spark Performance, opposer le gain de lecture Parquet au surcoût de la jointure diffusée, puis expliquer la réplication logique ×100.
+
+**Secours** · Sélectionner une démo antérieure indiquée « Session terminée » avec 48/48 observations et drainage confirmé. Annoncer qu’il s’agit d’un rejeu historique enregistré. Sans session locale, consulter les captures et les résultats du README. Le History Server nécessite les événements locaux. Les graphiques de performance restent disponibles sans JVM.

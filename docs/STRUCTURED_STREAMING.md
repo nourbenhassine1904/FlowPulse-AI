@@ -35,7 +35,7 @@ Une prévision est évaluée seulement si la prochaine heure acceptée coïncide
 
 ## Résultats de référence
 
-La session test_61a8454e768d4f94995834e0b2c02edf est une exécution d’intégration du même scénario que src.streaming.demo. Le [résumé local](../results/streaming/streaming_summary.json) identifie la session effectivement auditée en dernier. Les durées suivantes sont celles de l’exécution de référence, dans une JVM déjà utilisée par les tests.
+La session de référence suit le scénario de src.streaming.demo. Le résumé local `results/streaming/streaming_summary.json` identifie la session effectivement auditée en dernier. Les durées suivantes sont celles de l’exécution de référence, dans une JVM déjà utilisée par les tests.
 
 La simulation couvre le 9 mars 2018 à 12 h au 11 mars à 13 h, avec 167 heures de contexte. Les quatre fichiers historiques de 12 observations sont suivis d’un fichier de contrôle de cinq entrées. Le dernier contient deux doublons, un volume négatif, une entrée malformée et une mesure antérieure au début. Le flux produit donc 48 observations, 48 prévisions et 9 alertes pour 53 lignes lues. Les cinq rejets sont conservés séparément. La sonde de retard ne fait pas partie des 53 entrées.
 
@@ -79,3 +79,9 @@ Résoudre d’abord la session choisie. Le préfixe R désigne data/streaming/SE
 Pour les cibles sans observation, faire une jointure gauche depuis predictions vers evaluations sur forecast_id. Un score absent doit être affiché comme indisponible. Le timestamp de l’alerte est l’origine historique. Le champ processing_time reste en UTC réel. Pour une alerte ancienne et une nouvelle prévision, conserver une seule clé par session et identifiant logique.
 
 Les rapports hors ligne sont écrits sous results/streaming. batch_progress.jsonl concatène les traces Spark, batches.jsonl contient les compteurs métier des lots validés. Les quatre JSON de synthèse portent respectivement sur les sorties, la parité, la reprise et les cibles reçues. Les métriques de sondage sans addBatch sont exclues afin de ne pas masquer le prochain lot réel. La sonde probe, les fichiers préparatoires et les checkpoints ne sont pas des sources métier pour le dashboard.
+
+## Identité du champion et reprise
+
+Le champ `model_sha256` des deux manifestes couvre, en ordre de chemin relatif, le nom UTF-8 de chaque fichier suivi d’un octet nul et du SHA-256 binaire du contenu. Le manifeste racine et les fichiers de contrôle Hadoop .crc sont exclus. Une nouvelle sérialisation peut changer cette identité même à prédictions égales. Le condensat détecte une divergence avec le manifeste local, sans authentifier son auteur.
+
+Au chargement et à la reprise, le moteur vérifie les fichiers puis compare version, empreinte, configuration d’inférence, watermark et quantiles du train à engine.json. Les sessions antérieures sans empreinte restent consultables. Leur reprise est refusée. Créer une nouvelle démo et conserver les anciens lots et checkpoints. Ne jamais ajouter manuellement une empreinte à une ancienne session.

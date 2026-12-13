@@ -28,7 +28,7 @@ def performance():
     metrics(("Jobs",counts.jobs.sum()),("Stages",counts.stages.sum()),("Spill mémoire · o",counts.spill_memory.sum()),("Spill disque · o",counts.spill_disk.sum()))
     st.subheader("Choix de configuration")
     sizes = pd.DataFrame(storage["bytes"]).median()
-    st.write(f"CSV {sizes.csv:,.0f} octets · Parquet Snappy {sizes.parquet:,.0f} octets · économie de {1-sizes.parquet/sizes.csv:.1%}.")
+    st.write(f"CSV {sizes.csv:,.0f} octets · Parquet Snappy {sizes.parquet:,.0f} octets · économie de {1-sizes.parquet/sizes.csv:.1%}.".replace(","," ").replace(".",",",1).replace("%"," %"))
     comp = opt("optimization_recommendations.json")
     key = st.selectbox("Expérience",list(comp),index=list(comp).index("storage_full"))
     group = comp[key]
@@ -83,7 +83,7 @@ def quality():
     st.code(".venv/bin/python -m scripts.check_gold")
     if (RESULTS/"application/validation.json").exists():
         r = read("application/validation.json")
-        st.success(f"Dernière validation enregistrée · {r['existing']} tests du moteur et {r['dashboard']} tests du dashboard réussis.")
+        st.success(f"Dernière validation enregistrée · {r['existing']} tests du moteur et {r['dashboard']} tests du dashboard · {r.get('release',0)} contrôles de livraison.")
     else:
         st.info("Résultat des tests non disponible.")
     st.caption("Spark SQL consolide et agrège. Les fenêtres ordonnées alimentent Spark ML. Les checkpoints et le watermark assurent le suivi du rejeu. Les volumes historiques ne permettent pas de mesurer une vitesse réelle.")

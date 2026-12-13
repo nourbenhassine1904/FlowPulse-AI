@@ -1,4 +1,5 @@
 from datetime import datetime
+from src.artifacts import thresholds
 import pandas as pd
 import streamlit as st
 import plotly.express as px
@@ -12,6 +13,8 @@ def alerts(df):
     if df.empty:
         st.info("Aucune alerte publiée.")
         return
+    counts = df.predicted_risk.value_counts()
+    st.markdown(f":orange-background[**HIGH · {counts.get('HIGH',0)}**]  :red-background[**CRITICAL · {counts.get('CRITICAL',0)}**]")
     table(df.sort_values("target_time",ascending=False)[["forecast_origin","target_time","predicted_volume","predicted_risk","explanation","recommendation"]])
 
 
@@ -23,7 +26,7 @@ def live():
     def monitor():
         try:
             show_session()
-        except (OSError,ValueError,KeyError,TypeError):
+        except (OSError,ValueError,KeyError,TypeError,AttributeError,IndexError):
             st.warning("Session indisponible ou lot incohérent. Vérifiez les artefacts puis actualisez.")
     monitor()
 
@@ -41,7 +44,13 @@ def show_session():
     base = lookup[st.selectbox("Session · plus récentes en premier",list(lookup),
                                index=list(lookup).index(default),format_func=label,key="session_live")]
     s = snapshot(base)
-    st.caption(f"{s['status']}  •  Lecture locale à {datetime.now().astimezone():%H:%M:%S %Z}")
+    tone = {"Active":"blue","Terminée":"green","Interrompue":"orange","Inactive":"gray"}[s["status"]]
+    st.badge("Session " + s["status"].lower(),color=tone)
+    engine = "actif" if s["status"] == "Active" else "inactif"
+    receipt = "Observations reçues" if s["received"] else "Réception partielle"
+    windows_state = "Fenêtres drainées" if s["drained"] else "Drainage non confirmé"
+    st.markdown(f"**Moteur {engine}** · {receipt} ({len(s['accepted'])}/{s['expected']}) · {windows_state}")
+    st.caption(f"Lecture locale à {datetime.now().astimezone():%H:%M:%S %Z} · Le watermark laisse les fenêtres récentes ouvertes.")
     a,p,m,g = (s[k] for k in ["accepted","predictions","metrics","progress"])
     if m.empty:
         st.info("En attente du premier lot validé.")
@@ -53,7 +62,7 @@ def show_session():
         change = LEVELS.index(last.predicted_risk)-LEVELS.index(last.observed_risk)
         st.subheader(f"Horloge historique · {last.forecast_origin}")
         st.markdown(f"**{last.observed_risk} → {last.predicted_risk}** · variation {change:+d} niveau(x) · cible {last.target_time}")
-        metrics(("Observé · véh/h",last.observed_volume_at_origin),("Prévu H+1",last.predicted_volume),
+        metrics(("Observé · véh/h",last.observed_volume_at_origin),("Prévu H+1 · véh/h",last.predicted_volume),
                 ("MAE cumulée",m.mae.iloc[-1]),("RMSE cumulée",m.rmse.iloc[-1]))
         compare([("Observé",a.event_time,a.traffic_volume),("Prévision H+1",p.target_time,p.predicted_volume)],
                 "Derniers comptages et prévisions publiées")
@@ -75,7 +84,7 @@ def show_session():
             metrics(("Débit récent · lignes/s",f"{forecast.rows_s.iloc[-1]:.2f}"),
                     ("Trigger récent · ms",forecast.trigger_ms.iloc[-1]),
                     ("Attente récente · s",f"{m.ingestion_wait_s.iloc[-1]:.2f}" if pd.notna(m.ingestion_wait_s.iloc[-1]) else "—"))
-        table(g[g["query"]=="forecast"][["batch","trigger_ms","rows_s"]])
+        table(g[g["query"]=="forecast"][["timestamp","batch","trigger_ms","rows_s"]])
         state = g.dropna(subset=["state"])
         if not state.empty:
             plot(px.line(state,x="batch",y="state",color="query",markers=True),"État des fenêtres","Lignes conservées")
@@ -90,7 +99,7 @@ def show_session():
 
 def congestion():
     header("Congestion & Alerts","Charge relative au volume historique. La vitesse et la densité nécessaires pour confirmer un embouteillage ne sont pas mesurées.")
-    t = read("congestion/congestion_thresholds.json")
+    t = thresholds()
     bounds = [int(t[k]) for k in ("p50","p75","p90")]
     st.caption("Seuils calculés sur train · borne inférieure incluse · véhicules/h")
     for c,k,lo,hi in zip(st.columns(4),LEVELS,[0]+bounds,bounds+[None]):

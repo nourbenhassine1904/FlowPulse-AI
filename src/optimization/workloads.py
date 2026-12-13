@@ -1,4 +1,5 @@
 """Charges Spark. Les répliques restent des DataFrames temporaires."""
+
 from pyspark.sql import functions as F
 
 SIZES = (1,10,50,100)
@@ -67,9 +68,9 @@ def layout(df):
         F.count("*").alias("n"),F.sum("traffic_volume").alias("volume"))
 
 
-def scale_query(df,op):
+def scale_query(df,op,high_threshold):
     if op=="filter":
-        return digest(df.filter("traffic_volume >= 4928"))
+        return digest(df.filter(F.col('traffic_volume') >= high_threshold))
     if op=="join":
         return join(df,True)
     return aggregate(df)

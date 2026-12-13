@@ -34,7 +34,7 @@ Dans **Live Command Center**, sélectionner « Démo FlowPulse » avec l’heure
 | Spark Performance | system.py · results/optimization | [Contrat v1](MONITORING_OPTIMIZATION.md), durées, accélérations, dispersion, plans et limites. Le sélecteur donne accès à chaque famille de comparaison. |
 | Data Quality & Architecture | system.py · results/data_quality, features/split_summary et application/validation | Grille horaire, anomalies, frontières temporelles et dernier contrôle enregistré. |
 
-Le point d’entrée main.py pilote la navigation. components.py, charts.py et assets/ portent l’identité et les composants communs. Les rapports et Parquet préparés sont mis en cache selon leur chemin et leur date de modification dans data_access.py. Redémarrer après remplacement de fichiers internes à un dossier Parquet. Les pages ne lancent aucun entraînement, benchmark ou processus Spark. Les artefacts absents ou non conformes sont signalés. Une installation ne contenant que les sources nécessite les données locales des phases précédentes.
+Le point d’entrée main.py pilote la navigation. components.py, charts.py et assets/ portent l’identité et les composants communs. Les rapports et Parquet préparés sont mis en cache par chemin, taille, dates de modification et de changement et inode, y compris pour chaque fichier Parquet interne. Les pages ne lancent aucun entraînement, benchmark ou processus Spark. Les artefacts absents ou non conformes sont signalés. Une installation ne contenant que les sources nécessite les données locales des phases précédentes.
 
 ## Exactitude du rejeu
 
@@ -53,4 +53,8 @@ Versions utilisées dans .venv · Python 3.11, Streamlit 1.68.0, Plotly 7.2.0, P
 .venv/bin/python -m pytest tests -q
 ```
 
-Les tests nécessitent les artefacts locaux, y compris la session auditée de phase 6. Le fichier application/validation.json est un instantané des résultats des deux groupes de tests. La consultation de la page ne relance pas pytest. Les captures de démonstration montrent les données de l’installation locale. Ne pas diffuser de journaux, chemins personnels, sessions brutes ou checkpoints.
+Les tests nécessitent les artefacts locaux, y compris la session auditée de phase 6. Le fichier application/validation.json est un instantané des résultats des groupes de tests. La consultation de la page ne relance pas pytest. Les captures de démonstration montrent les données de l’installation locale. Ne pas diffuser de journaux, chemins personnels, sessions brutes ou checkpoints.
+
+## Contrôle de fin de session
+
+Les lignes de progression sont classées par instant Spark UTC puis numéro de lot et requête. Un identifiant de redémarrage ne donne aucun ordre temporel. Chaque flux de fenêtres doit avoir consommé le nombre attendu de lignes et enregistré un dernier lot sans entrée pour avancer le watermark. Le moteur peut encore être actif à ce stade. Une session terminée requiert en plus la libération du verrou et la réception complète des observations. Sans preuve suffisante, la vue reste prudente et indique un drainage non confirmé. Les fenêtres au-delà du watermark restent ouvertes. Les fichiers de sortie sont sélectionnés dans le journal de validation Parquet de Spark.

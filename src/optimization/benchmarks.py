@@ -1,4 +1,5 @@
 """Campagne batch. Les seules collectes concernent au plus 168 groupes."""
+from src.artifacts import thresholds
 import argparse
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -46,6 +47,7 @@ def identity(rows):
 
 class Campaign:
     def __init__(self,spark,directory):
+        self.high_threshold = thresholds()["p75"]
         self.spark,self.directory = spark,directory
         self.sc = spark.sparkContext
         self.silver = spark.read.parquet("data/silver")
@@ -119,7 +121,7 @@ class Campaign:
                 if base.exceptAll(df).count() or df.exceptAll(base).count():
                     raise ValueError("Export non réversible")
             for op,func in dict(full=w.digest,project=lambda d:w.digest(d.select("traffic_volume")),
-                                filter=lambda d:w.digest(d.filter("traffic_volume >= 4928")),
+                                filter=lambda d:w.digest(d.filter(F.col('traffic_volume') >= self.high_threshold)),
                                 hourly=w.aggregate).items():
                 self.measure(op+"_"+fmt,lambda:func(source()),"format_"+op,inputs=parts)
         (self.directory/f"sizes{self.iteration}.json").write_text(json.dumps(sizes))
@@ -155,7 +157,7 @@ class Campaign:
         for factor in self.order(w.SIZES):
             for op in ("aggregate","filter","join"):
                 self.measure(f"scale_{op}_{factor}",
-                    lambda:w.scale_query(w.replicate(self.silver,factor),op),n=N*factor)
+                    lambda:w.scale_query(w.replicate(self.silver,factor),op,self.high_threshold),n=N*factor)
 
     def execute(self):
         self.total = self.silver.agg(F.sum("traffic_volume")).first()[0]

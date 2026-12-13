@@ -1,4 +1,5 @@
 """Évaluation du modèle verrouillé. Aucun ajustement dans ce module."""
+from src.artifacts import thresholds
 import json
 from pathlib import Path
 from time import perf_counter
@@ -30,7 +31,7 @@ def error_analysis(df):
 
 def run(spark):
     model, manifest = load()
-    q = json.loads((RISK/"congestion_thresholds.json").read_text())
+    q = thresholds()
     base = json.loads((ML/"baseline_metrics.json").read_text())
     risk = {}
     for split in ("validation","test"):

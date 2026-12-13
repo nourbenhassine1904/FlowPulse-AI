@@ -1,4 +1,5 @@
 {
+  "model_sha256": "0ae9d8c81cdb695bf9c7c095697c2611591134e25bf278c6f0b6a26bb96faef2",
   "version": "1.0",
   "spark": "3.5.8",
   "python": "3.11.18",

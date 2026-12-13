@@ -115,6 +115,8 @@ def run(spark):
             fallback="B4=0.6*coalesce(J7,H)+0.2*coalesce(J1,H)+0.2*H",clip="max(0,volume)",
             selection="validation.all.mae",validation=scores[key],preparation_seconds=times)
         from src.inference import predict
+        from src.artifacts import fingerprint
+        manifest["model_sha256"] = fingerprint(MODEL)
         start = perf_counter()
         scored = predict(val.drop("label"),champion,manifest).select("target_time","prediction").cache()
         cached.append(scored)

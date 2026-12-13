@@ -25,10 +25,11 @@ def overview():
     st.caption(f"UCI 492 · Observations du {q['start']} au {q['end']} · heures civiles locales")
     metrics(("Heures observées",q["silver_rows"]),("MAE test · véh/h",f"{model['mae']:.2f}"),
             ("R² test",f"{model['r2']:.4f}"),("Macro F1",f"{load['macro_f1']:.2%}"))
-    st.subheader("Trois regards sur la même route")
+    st.caption(f"Test chronologique · {model['n']:,} cibles H+1 · Charge estimée au compteur, sans mesure de vitesse.".replace(","," ",1))
+    st.subheader("Explorer le trafic de l’I-94")
     for i,(col,title,desc) in enumerate(zip(st.columns(3),["Historique","Prévision H+1","Rejeu en direct"],[
             "Repérez les pointes et les heures absentes dans les séries consolidées.",
-            f"Le Random Forest réduit la MAE de {1-model['mae']/base['mae']:.2%} face à la référence hybride B4.",
+            "Le Random Forest réduit la MAE de " + f"{100*(1-model['mae']/base['mae']):.2f}".replace(".",",") + " % face à la référence hybride B4.",
             "Observez les lots publiés, leurs prévisions et les alertes simulées."]),1):
         with col.container(border=True):
             st.markdown("#### "+title)
@@ -88,7 +89,7 @@ def traffic():
         heat(grid,"Jour × heure · moyenne en véh/h")
     st.subheader("Repères globaux · indépendants des filtres")
     q = read("data_quality/cleaning_summary.json")
-    st.write(f"Couverture de {q['hours']/(q['hours']+q['missing_hours']):.2%} · {q['missing_hours']} heures absentes. Les blancs ne représentent pas un trafic nul.")
+    st.write(f"Couverture de {q['hours']/(q['hours']+q['missing_hours']):.2%} · {q['missing_hours']} heures absentes. Les blancs ne représentent pas un trafic nul.".replace(".",",",1).replace("%"," %"))
     g = read("data/gold/analytics/autocorrelation").sort_values("lag")
     plot(px.bar(g,x=g.lag.astype(str),y="r",hover_data=["n"],labels={"x":"Décalage (h)"}),
          "Autocorrélations Spark · train · paires observées","Corrélation")

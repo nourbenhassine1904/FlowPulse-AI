@@ -1,12 +1,14 @@
 """Lecture locale des rapports statiques. Aucune dépendance à Spark."""
+from math import isfinite
+from numbers import Real
 from pathlib import Path
 import json
 import pandas as pd
 import streamlit as st
+from src.artifacts import LEVELS
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
-LEVELS = ["LOW", "MODERATE", "HIGH", "CRITICAL"]
 DAYS = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"]
 
 
@@ -23,10 +25,18 @@ def _read(path, modified):
 
 def read(name):
     path = ROOT / name if name.startswith("data/") else RESULTS / name
-    return _read(path, path.stat().st_mtime_ns)
+    def stamp(file):
+        info = file.stat()
+        return (str(file),info.st_size,info.st_mtime_ns,info.st_ctime_ns,info.st_ino)
+    signature = [stamp(path)]
+    if path.is_dir():
+        signature.extend(stamp(f) for f in sorted(path.rglob("*.parquet")) if f.is_file())
+    return _read(path, tuple(signature))
 
 
 def level(value, thresholds):
+    if isinstance(value,bool) or not isinstance(value,Real) or not isfinite(value) or value < 0:
+        return None
     return LEVELS[sum(value >= thresholds[k] for k in ("p50","p75","p90"))]
 
 

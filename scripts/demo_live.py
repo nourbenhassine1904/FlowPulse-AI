@@ -5,6 +5,7 @@ from pathlib import Path
 from time import monotonic, sleep
 from uuid import uuid4
 from concurrent.futures import ThreadPoolExecutor
+from src.streaming.progression import drained
 from src.session import session
 from src.streaming.engine import run
 from src.streaming.replay import init, replay, root
@@ -23,9 +24,8 @@ def simulate(spark, name, done):
         replay(name, 15)
         while monotonic() < deadline and not done.is_set():
             progress = [json.loads(p.read_text()) for p in (base/"progress").glob("*.json")]
-            if all(sum(p["numInputRows"] for p in progress if p["name"] == k) >= 48
-                   for k in ("forecast","fixed","sliding")):
-                sleep(16)
+            if drained(progress, 48) and sum(
+                    p["numInputRows"] for p in progress if p["name"] == "forecast") == 48:
                 return
             sleep(1)
         raise TimeoutError("Rejeu incomplet")

@@ -1,4 +1,5 @@
 """Figures de validation et de test sans réentraînement."""
+from src.artifacts import thresholds
 import csv
 import json
 from datetime import timedelta
@@ -72,7 +73,7 @@ def render(spark):
         if alert:
             events = [series[t] for t in x if t in series and series[t].alert]
             ax.scatter([r.target_time for r in events],[r.prediction for r in events],color=RED,s=20,label="Alerte",zorder=5)
-            ax.axhline(json.loads((RISK/"congestion_thresholds.json").read_text())["p75"],ls=":",color=RED)
+            ax.axhline(thresholds()["p75"],ls=":",color=RED)
         ax.xaxis.set_major_formatter(dates.DateFormatter("%d/%m %Hh"))
         ax.tick_params(axis="x",labelsize=8)
         ax.legend(loc="lower center",ncol=3,frameon=False)

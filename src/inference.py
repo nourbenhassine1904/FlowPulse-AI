@@ -1,6 +1,5 @@
 """Prévision sans label, à partir de Gold ou d'un historique Silver."""
-import json
-from pathlib import Path
+from src.artifacts import verified_manifest
 from pyspark.ml import PipelineModel
 from pyspark.sql import functions as F
 
@@ -10,7 +9,8 @@ from src.ml_preprocessing import prepare, validate
 
 
 def load(path="models/forecast_champion"):
-    return PipelineModel.load(path), json.loads((Path(path)/"model_manifest.json").read_text())
+    manifest = verified_manifest(path)
+    return PipelineModel.load(str(path)), manifest
 
 
 def predict(df, model, manifest):

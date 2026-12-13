@@ -1,4 +1,5 @@
 """Moteur local. Une instance par run, trois checkpoints indépendants."""
+from src.artifacts import thresholds, verified_manifest
 import argparse
 import fcntl
 import json
@@ -13,14 +14,14 @@ from .state import EVENT, Commit
 from .windows import aggregates
 
 
-def launch(spark,base,name,once,files,watermark,period,commit=None,source=None):
+def launch(spark,base,name,once,files,watermark,period,commit=None,source=None,q=None):
     if commit:
         raw = spark.readStream.option("maxFilesPerTrigger",files).text(str(base/"incoming"))
         events = raw.select(F.col("value").alias("raw"), F.from_json("value",EVENT,
             {"columnNameOfCorruptRecord":"_corrupt"}).alias("event")).select("raw","event.*")
         sink = events.writeStream.foreachBatch(commit)
     else:
-        stream = aggregates(spark,source or base/"committed",name,watermark,files)
+        stream = aggregates(spark,source or base/"committed",name,watermark,files,q)
         sink = stream.writeStream.format("parquet").outputMode("append").option("path",str(base/name))
     writer = sink.queryName(name).option("checkpointLocation",str(Path("checkpoints")/base.name/name))
     return (writer.trigger(availableNow=True) if once else writer.trigger(processingTime=period)).start()
@@ -81,6 +82,19 @@ def status(base):
     print("Dernière alerte",alert and (alert["target_time"],alert["explanation"]))
 
 
+def bind_session(base, config):
+    settings = base/"engine.json"
+    if settings.exists():
+        if json.loads(settings.read_text()) != config:
+            raise ValueError("Ancienne session ou configuration différente. Nouvelle session requise.")
+    elif any((base/"committed").iterdir()) or (Path("checkpoints")/base.name).exists():
+        raise ValueError("Identité du modèle manquante. Nouvelle session requise.")
+    else:
+        temp = settings.with_suffix(".tmp")
+        write(temp,config)
+        temp.rename(settings)
+
+
 def run(spark,run_id,once=True,files=1,watermark="2 hours",period="12 seconds",
         bundle=None,fail_after=None,windows=True):
     started = time.time_ns()
@@ -90,17 +104,18 @@ def run(spark,run_id,once=True,files=1,watermark="2 hours",period="12 seconds",
     with (base/"engine.lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         bundle = bundle or load()
-        q = json.loads(Path("results/congestion/congestion_thresholds.json").read_text())
-        config = dict(watermark=watermark,version=bundle[1]["version"],thresholds=q)
-        settings = base/"engine.json"
-        if settings.exists() and json.loads(settings.read_text())!=config:
-            raise ValueError("Nouvelle session requise")
-        write(settings,config)
+        q = thresholds()
+        manifest = verified_manifest()
+        if bundle[1] != manifest:
+            raise ValueError("Champion différent du modèle chargé")
+        config = dict(watermark=watermark,version=manifest["version"],thresholds=q,
+                      model_sha256=manifest["model_sha256"], inference=manifest["config"])
+        bind_session(base, config)
         commit = Commit(base,bundle,q,fail_after)
         queries = []
         try:
             for name in (["forecast","fixed","sliding"] if windows else ["forecast"]):
-                query = launch(spark,base,name,once,files,watermark,period,commit if name=="forecast" else None)
+                query = launch(spark,base,name,once,files,watermark,period,commit if name=="forecast" else None,q=q)
                 queries.append(query)
                 if once:
                     wait([query],base)

@@ -1,4 +1,5 @@
 """Charge offerte identique, traitement H+1 puis drainage des fenêtres."""
+from src.artifacts import thresholds as read_thresholds
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -23,7 +24,7 @@ def trial(spark,bundle,size,n=48,period=1):
     run = fresh()
     init(spark,run,limit=n,size=size)
     base = root(run)
-    thresholds = json.loads(Path("results/congestion/congestion_thresholds.json").read_text())
+    thresholds = read_thresholds()
     commit = Commit(base,bundle,thresholds)
     ends = {}
 

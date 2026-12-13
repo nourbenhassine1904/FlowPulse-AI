@@ -2,12 +2,12 @@
 from pyspark.sql import functions as F
 from src.ml_preprocessing import finite
 
-LEVELS = ["LOW","MODERATE","HIGH","CRITICAL"]
+from src.artifacts import LEVELS
 
 
 def level(column, q):
     x = F.col(column)
-    return (F.when(~finite(x), F.lit(None).cast("int"))
+    return (F.when(~finite(x) | (x < 0), F.lit(None).cast("int"))
             .when(x < q["p50"],0).when(x < q["p75"],1).when(x < q["p90"],2).otherwise(3))
 
 

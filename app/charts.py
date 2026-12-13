@@ -8,7 +8,7 @@ RISKS = dict(LOW="#22C55E",MODERATE="#FACC15",HIGH="#F97316",CRITICAL="#EF4444")
 
 
 def plot(fig,title,unit="",height=365):
-    fig.update_layout(title=dict(text=title,x=.04,font_size=16),
+    fig.update_layout(separators=", ",title=dict(text=title,x=.04,font_size=16),
                       margin=dict(t=62,l=74,r=30,b=66),height=height,
                       paper_bgcolor="white",plot_bgcolor="white",colorway=COLORS,
                       font=dict(color="#16324F",family="Arial"),hovermode="closest",

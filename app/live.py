@@ -1,4 +1,5 @@
 """Supervision passive. Instantané des lots atomiques et des sorties Spark validées."""
+from src.streaming.progression import drained
 import fcntl
 import json
 import re
@@ -15,18 +16,15 @@ def sessions():
     return sorted(paths,key=lambda p:p.stat().st_mtime_ns,reverse=True)
 
 
-def status(base, total):
+def active(base):
     lock = base/"engine.lock"
     if lock.exists():
         with lock.open() as f:
             try:
                 fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)
             except BlockingIOError:
-                return "Active"
-    expected = json.loads((base/"config.json").read_text())["observations"]
-    if total >= expected > 0:
-        return "Terminée · observations reçues"
-    return "Interrompue" if total else "Inactive"
+                return True
+    return False
 
 
 def windows(folder):
@@ -47,16 +45,21 @@ def snapshot(base):
     rows = {k:[] for k in names}
     metrics = []
     for d in sorted((base/"committed").glob("*")):
-        if not re.fullmatch(r"\d{12}",d.name) or not (d/"metrics.json").is_file():
+        if d.is_symlink() or not re.fullmatch(r"\d{12}",d.name) or not (d/"metrics.json").is_file():
             continue
         m = json.loads((d/"metrics.json").read_text())
-        if int(d.name) != m["batch_id"]:
+        if int(d.name) != m["batch_id"] or m["batch_id"] != len(metrics):
             raise ValueError("Identifiant incohérent")
         metrics.append(m)
         for name in names:
             path = d/(name+".jsonl")
-            if path.exists():
-                rows[name].extend(json.loads(line) for line in path.read_text().splitlines() if line)
+            if path.is_symlink():
+                raise ValueError("Lien inattendu dans un lot")
+            records = [json.loads(line) for line in path.read_text().splitlines() if line] if path.exists() else []
+            count = {"accepted":"predictions", "evaluations":"evaluated"}.get(name,name)
+            if (name != "accepted" or "inputs" in m) and m.get(count,len(records)) != len(records):
+                raise ValueError("Lot incomplet")
+            rows[name].extend(records)
     result = {k:pd.DataFrame(v) for k,v in rows.items()}
     for k,field in zip(names,("event_time","forecast_origin","alert_id","target_time")):
         df = result[k]
@@ -66,14 +69,23 @@ def snapshot(base):
             m["alerts"] for m in metrics) != len(rows["alerts"]):
         raise ValueError("Lot incomplet")
     trace = []
+    progress = []
     for f in sorted((base/"progress").glob("*.json")):
         if not re.fullmatch(r"(forecast|fixed|sliding)-[\da-f-]+-\d{12}.json",f.name):
             continue
         p = json.loads(f.read_text())
+        progress.append(p)
         op = (p["stateOperators"] or [{}])[0]
-        trace.append(dict(query=p["name"],batch=p["batchId"],trigger_ms=p["triggerExecution"],
+        trace.append(dict(timestamp=p["timestamp"],query=p["name"],batch=p["batchId"],trigger_ms=p["triggerExecution"],
                           rows_s=p["processedRowsPerSecond"],watermark=(p["eventTime"] or {}).get("watermark"),
                           state=op.get("numRowsTotal"),removed=op.get("numRowsRemoved"),
                           memory_bytes=op.get("memoryUsedBytes")))
+    trace.sort(key=lambda r:(pd.Timestamp(r["timestamp"]),r["batch"],r["query"]))
+    expected = json.loads((base/"config.json").read_text())["observations"]
+    received = len(rows["accepted"]) == expected > 0
+    complete = received and drained(progress, expected)
+    running = active(base)
+    state = ("Active" if running else "Terminée" if complete else
+             "Interrompue" if metrics or (base/"engine.lock").exists() else "Inactive")
     return dict(**result,metrics=pd.DataFrame(metrics),progress=pd.DataFrame(trace),
-                status=status(base,len(rows["accepted"])))
+                status=state,received=received,drained=complete,expected=expected)

@@ -8,9 +8,9 @@ from nbclient import NotebookClient
 
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--only", choices=["02","03","04","05","06","07"])
+parser.add_argument("--only", choices=["01","02","03","04","05","06","07"])
 args = parser.parse_args()
-pattern = (args.only or "0[234567]")+"_*.ipynb"
+pattern = (args.only or "0[1234567]")+"_*.ipynb"
 for path in sorted(Path("notebooks").glob(pattern)):
     book = nbformat.read(path, as_version=4)
     nbformat.validate(book)

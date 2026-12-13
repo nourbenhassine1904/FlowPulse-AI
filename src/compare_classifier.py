@@ -1,5 +1,5 @@
 """Comparateur indépendant sur validation uniquement, sans changement des alertes."""
-import json
+from src.artifacts import thresholds
 from time import perf_counter
 from pyspark.ml import PipelineModel
 from pyspark.ml.classification import RandomForestClassifier
@@ -14,7 +14,7 @@ from src.session import session
 
 def run(spark):
     champion, manifest = load()
-    q = json.loads((RISK/"congestion_thresholds.json").read_text())
+    q = thresholds()
     pipe = PipelineModel(champion.stages[:-1])
     gold = spark.read.parquet("data/gold/forecast")
     names = F.array(*map(F.lit, LEVELS))
