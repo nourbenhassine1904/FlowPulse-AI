@@ -1,4 +1,16 @@
-# Démonstration locale · phases 6 et 7
+# Démonstration locale · phases 6 à 8
+
+## Parcours recommandé pour la soutenance
+
+1. Depuis la racine WSL, lancer `.venv/bin/python -m streamlit run app/main.py` et ouvrir [localhost:8501](http://localhost:8501) dans Chrome sous Windows. Si le serveur est déjà actif, utiliser directement le lien.
+2. Montrer l’origine UCI et le compteur unique dans Overview. Dans Traffic Analytics, comparer les profils de semaine et de week-end puis montrer les trous de couverture.
+3. Dans AI Forecasting, choisir une cible, vérifier l’heure d’origine et lire l’erreur. Distinguer le classement des modèles sur validation du bilan sur test.
+4. Ouvrir Live Command Center et lancer `.venv/bin/python -m scripts.demo_live` dans le deuxième terminal. Sélectionner la nouvelle démo en vérifiant l’heure affichée. Les données apparaissent après le premier commit. Attendre les quatre lots de douze observations. Le premier calcul à froid peut approcher une période entière.
+5. Montrer qu’une prévision apparaît avant sa cible observée. Vérifier les alertes, les évaluations différées, puis les fenêtres et le watermark après leur progression. L’arrêt du moteur est automatique. L’application reste ouverte. Si Spark est indisponible, sélectionner la démo terminée et annoncer explicitement la consultation de l’historique.
+6. Dans Congestion & Alerts, franchir le seuil p90 avec le curseur. Dans Spark Performance, sélectionner join_strategy pour expliquer le ralentissement observé. Conclure avec la grille temporelle et les frontières de test de Data Quality & Architecture.
+7. Arrêter Streamlit avec Ctrl+C dans son terminal. Les [instructions de reprise](APPLICATION.md) et les [captures Chrome](../results/application/screenshots/) sont disponibles hors ligne.
+
+## Scénario de reprise de phase 6
 
 Depuis la racine WSL, conserver les couches Silver et Gold, le catalogue, les seuils et models/forecast_champion. Utiliser une seule session JVM lourde à la fois. Choisir un identifiant inédit par démonstration, lettres, chiffres, tirets et soulignés. Une session existante ne sera pas écrasée.
 

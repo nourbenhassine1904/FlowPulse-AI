@@ -7,5 +7,5 @@ Validation prévue le mercredi 16 décembre 2026. Priorité aux obligations du s
 3. **Phases 4 et 5 réalisées** — quatre références, dix expériences de régression Spark ML, modèle H+1 sauvegardé et niveaux de volume évalués. Voir MACHINE_LEARNING.md et CONGESTION_INTELLIGENCE.md.
 4. **Phase 6 réalisée** — rejeu, inférence, alertes, fenêtres, watermark, contrôle de reprise et évaluation différée. Voir STRUCTURED_STREAMING.md et DEMO_GUIDE.md.
 5. **Phase 7 réalisée** — mesures batch et streaming, diagnostic des fenêtres, Spark UI et historique vérifiés. Voir BENCHMARK_PROTOCOL.md et MONITORING_OPTIMIZATION.md.
-6. **Phase 8 à venir** — visualisation Streamlit avec Plotly, lecture des rapports selon le contrat v1.
-7. **Remise** — rejouer depuis les sources, vérifier les tests en binôme, joindre code et rapport avec résultats, limites et pistes d’amélioration.
+6. **Phase 8 réalisée** — application Streamlit et Plotly à sept pages, rejeu simultané des trois requêtes, consultation du contrat v1, tests et captures Chrome. Voir APPLICATION.md.
+7. **Phase 9 à venir · remise** — rejouer depuis les sources, vérifier les tests en binôme, joindre code et rapport avec résultats, limites et pistes d’amélioration.

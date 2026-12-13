@@ -2,6 +2,30 @@
 
 Prévision du trafic et suivi de la congestion sur l’I‑94. Projet Big Data 2, TEK-UP University, 5e année SDIA, sous la direction de Dr Aïcha Ben Jrad.
 
+## Observe. Predict. Anticipate.
+
+![Accueil FlowPulse AI](results/application/screenshots/fp-Overview.png)
+
+**Application locale · phase 8** — Sept vues interactives pour explorer les volumes horaires, inspecter une prévision H+1, suivre les alertes et expliquer les performances Spark.
+
+Depuis la racine sous WSL2, avec les artefacts locaux déjà générés, ouvrir deux terminaux. Dans le premier, démarrer l’interface.
+
+```bash
+.venv/bin/python -m streamlit run app/main.py
+```
+
+Ouvrir [FlowPulse AI dans Chrome](http://localhost:8501). Dans le second terminal, pour une nouvelle démo de 48 observations, exécuter
+
+```bash
+.venv/bin/python -m scripts.demo_live
+```
+
+Sélectionner la nouvelle démo dans **Live Command Center**. Les vues historiques et les sessions terminées restent accessibles sans moteur actif. Les catégories de charge indiquent un niveau relatif de trafic. Elles ne prouvent pas un ralentissement physique.
+
+[Guide de l’application](docs/APPLICATION.md) · [Déroulé de soutenance](docs/DEMO_GUIDE.md) · [Captures Chrome](results/application/screenshots/) · [Mesures du rejeu](results/application/replay.json)
+
+Une installation neuve nécessite les Parquet, le modèle et les sessions locales des phases précédentes. Les sections suivantes décrivent leur génération. Le lancement de l’application ne régénère aucun de ces artefacts.
+
 ## Reproduire la phase 1
 
 Depuis la racine sous WSL2, avec Java 17, Python 3.11 et PySpark 3.5.8 dans l’environnement existant décrit par `requirements.txt`, exécuter successivement
